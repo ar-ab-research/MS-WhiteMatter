@@ -71,6 +71,9 @@ def test_fake_data_fits_the_schemas(tmp_path):
     wide = fc_wide(load_fc(tmp_path / "f.csv"))
     assert len(wide) == 24
     assert len([c for c in wide if c.startswith("fc__change__")]) == len(fakedata.connection_names())
+    assert {c.split("__")[2] for c in wide if c.startswith("fc__")} == {"roi", "sbc", "yeo7"}
+    yeo = fc[fc.analysis == "yeo7"]
+    assert yeo.groupby(["source", "target"]).ngroups == 7 + 21     # within each, and every pair
 
 
 def test_fake_data_is_seeded():
@@ -90,9 +93,9 @@ def test_planted_effects_follow_the_supplied_burden_and_nothing_else_does():
     b = [burden[s] for s in ids]
     wide = fc_wide(fc).set_index("subject_id").loc[ids]
     assert spearmanr(b, clinical["nbss_total"]).statistic > 0.5
-    planted = fc_column("full", fakedata.PLANTED_CONNECTION)
-    assert spearmanr(b, wide[planted]).statistic < -0.5
-    others = [c for c in wide if c.startswith("fc__full__") and c != planted]
+    planted = [fc_column("full", a, c) for a, c in fakedata.PLANTED]
+    assert max(spearmanr(b, wide[c]).statistic for c in planted) < -0.5
+    others = [c for c in wide if c.startswith("fc__full__") and c not in planted]
     assert max(abs(spearmanr(b, wide[c]).statistic) for c in others) < 0.5
 
 

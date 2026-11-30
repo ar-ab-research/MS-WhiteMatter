@@ -10,6 +10,7 @@ import pandas as pd
 from mslb import stats
 from mslb.fakedata import FAKE_COLUMN
 from mslb.config import Config
+from mslb.schemas import ANALYSIS_LABELS
 
 TITLES = {
     "q1_total_burden_fc": "Q1. Total lesion burden and functional connectivity",
@@ -46,7 +47,7 @@ def descriptives(table: pd.DataFrame, cfg: Config) -> pd.DataFrame:
             rows.append({"group": group, "variable": col, **d})
 
     imaging = _imaging_columns(table, cfg)
-    fc_cols = [c for c, _, _ in stats.fc_outcomes(table)]
+    fc_cols = [c for c, *_ in stats.fc_outcomes(table)]
     add("all", table, imaging + _clinical_columns(table) + fc_cols)
 
     if cfg.analyses.q3_detrusor_overactivity and "do_present" in table.columns:
@@ -101,10 +102,12 @@ def _describe_rows(desc: pd.DataFrame, group: str, variables: list[str]) -> list
 
 def _fc_section(tests: pd.DataFrame, alpha: float) -> list[str]:
     lines = _table(
-        ["Exposure", "State", "Connections tested", f"q < {alpha:g}", "Smallest q"],
-        [[exposure, state, _fmt(int(fam["status"].eq("ok").sum())),
+        ["Exposure", "State", "Analysis", "Connections tested", f"q < {alpha:g}", "Smallest q"],
+        [[exposure, state, ANALYSIS_LABELS.get(analysis, analysis),
+          _fmt(int(fam["status"].eq("ok").sum())),
           _fmt(int((fam["q"] < alpha).sum())), _p(fam["q"].min())]
-         for (exposure, state), fam in tests.groupby(["exposure", "state"], sort=False)],
+         for (exposure, state, analysis), fam
+         in tests.groupby(["exposure", "state", "analysis"], sort=False)],
     )
     hits = tests[tests["q"] < alpha].sort_values("q")
     shown, caption = hits, f"Connections with q < {alpha:g}:"
@@ -115,8 +118,9 @@ def _fc_section(tests: pd.DataFrame, alpha: float) -> list[str]:
     if not shown.empty:
         lines += ["", caption, ""]
         lines += _table(
-            ["Exposure", "State", "Connection", "n", "rho (95% CI)", "p", "q"],
-            [[r.exposure, r.state, r.connection, _fmt(int(r.n)),
+            ["Exposure", "State", "Analysis", "Connection", "n", "rho (95% CI)", "p", "q"],
+            [[r.exposure, r.state, ANALYSIS_LABELS.get(r.analysis, r.analysis), r.connection,
+              _fmt(int(r.n)),
               f"{_fmt(r.estimate)} ({_fmt(r.ci_low)} to {_fmt(r.ci_high)})", _p(r.p), _p(r.q)]
              for r in shown.itertuples()],
         )
@@ -172,7 +176,8 @@ def markdown(table: pd.DataFrame, tests: pd.DataFrame, desc: pd.DataFrame, cfg: 
         f"- Registration QC failures (no head-size or tract values): {counts['registration_qc_failed']}",
         f"- Lesion volumes in the tests are {scale}.",
         f"- All tests are two-sided. FC results carry Benjamini-Hochberg q-values, computed across",
-        "  connections within one exposure and one bladder state. Other p-values are unadjusted.",
+        "  connections within one exposure, one bladder state and one FC analysis (ROI-to-ROI,",
+        "  seed-based or Yeo7). Other p-values are unadjusted.",
         f"- Group statistics are withheld for groups smaller than {cfg.report.min_cell_n}.",
         f"- mslb {manifest['versions']['mslb']}, MindGlide {manifest['versions']['mindglide']}, "
         f"config {manifest['config_digest']}, finished {manifest['finished']}.",

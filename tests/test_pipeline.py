@@ -85,14 +85,17 @@ def test_summary_reports_the_planted_effects(project):
     config, cfg, _ = project
     main(["run", "-c", str(config)])
     tests = pd.read_csv(cfg.paths.shareable_dir / "group_summary.csv")
-    hit = tests[(tests.question == "q1_total_burden_fc") & (tests.exposure == "total lesion volume")
-                & (tests.state == "full") & (tests.connection == fakedata.PLANTED_CONNECTION)].iloc[0]
-    assert hit["q"] < 0.05
+    for analysis, conn in fakedata.PLANTED:
+        hit = tests[(tests.question == "q1_total_burden_fc")
+                    & (tests.exposure == "total lesion volume") & (tests.state == "full")
+                    & (tests.analysis == analysis) & (tests.connection == conn)].iloc[0]
+        assert hit["q"] < 0.05
     md = (cfg.paths.shareable_dir / "group_summary.md").read_text(encoding="utf-8")
     for heading in ("## Cohort", "## Q1.", "## Q2.", "## Q3.", "## Q4."):
         assert heading in md
     assert "## Q5." not in md
-    assert fakedata.PLANTED_CONNECTION in md
+    for _, conn in fakedata.PLANTED:
+        assert conn in md
     summary = json.loads((cfg.paths.shareable_dir / "group_summary.json").read_text())
     assert summary["run"]["counts"]["processed"] == 24
     assert "paths" not in summary["run"]["settings"]             # local folder names stay local
@@ -155,7 +158,7 @@ def test_q5_appears_only_when_turned_on(project):
 
 def test_bad_table_stops_the_run_before_any_imaging(project, capsys):
     config, cfg, rows = project
-    cfg.paths.fc_csv.write_text("subject_id,state,connection,fc_z\ncase00,resting,a,0.1\n")
+    cfg.paths.fc_csv.write_text("subject_id,state,analysis,source,target,fc_z\ncase00,resting,roi,a,b,0.1\n")
     called = []
     for sid in rows:
         rows[sid] = None                                    # would fail loudly if reached
