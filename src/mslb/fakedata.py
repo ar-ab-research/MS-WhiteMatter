@@ -3,7 +3,8 @@
 The numbers are random. Two associations are planted on purpose so a test run has
 something to find, and so the tests can check that it is found:
   - nbss_total rises with lesion burden
-  - the first connection's full-state value falls with lesion burden
+  - one connection per FC analysis (ROI-to-ROI, seed-based and Yeo7) falls with
+    lesion burden in the full state
 Everything else is noise. When no burden is passed in, a random one stands in, so
 the planted effects only line up with the imaging if the real burden is supplied.
 """
@@ -12,17 +13,32 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-PLANTED_CONNECTION = "net01__net02"
+from mslb.schemas import YEO7_NETWORKS, connection_label
+
+# (analysis, connection) of the planted FC effects, one per analysis
+PLANTED = [("roi", "roi01__roi02"), ("sbc", "seed01__cluster01"),
+           ("yeo7", "Frontoparietal__Default")]
 # every fake clinical table carries this column, and the summary says so loudly when it sees it
 FAKE_COLUMN = "is_fake"
 
 
-def connection_names(n_networks: int = 4, n_seed_targets: int = 4) -> list[str]:
-    """Generic placeholder labels: network pairs, then seed-to-region values."""
-    nets = [f"net{i + 1:02d}" for i in range(n_networks)]
-    pairs = [f"{a}__{b}" for i, a in enumerate(nets) for b in nets[i + 1:]]
-    seeds = [f"seed01__roi{i + 1:02d}" for i in range(n_seed_targets)]
-    return pairs + seeds
+def fc_connections(n_rois: int = 4, n_seeds: int = 2, n_clusters: int = 2) -> list[tuple[str, str, str]]:
+    """(analysis, source, target) for each fake FC outcome.
+
+    roi: every pair of a few placeholder ROIs. sbc: each placeholder seed to its own
+    clusters. yeo7: every within-network value and every pair of the seven networks.
+    """
+    rois = [f"roi{i + 1:02d}" for i in range(n_rois)]
+    out = [("roi", a, b) for i, a in enumerate(rois) for b in rois[i + 1:]]
+    out += [("sbc", f"seed{s + 1:02d}", f"cluster{c + 1:02d}")
+            for s in range(n_seeds) for c in range(n_clusters)]
+    out += [("yeo7", a, b) for i, a in enumerate(YEO7_NETWORKS) for b in YEO7_NETWORKS[i:]]
+    return out
+
+
+def connection_names() -> list[tuple[str, str]]:
+    """(analysis, connection) for each fake FC outcome, as the results name them."""
+    return [(a, connection_label(a, s, t)) for a, s, t in fc_connections()]
 
 
 def _rank01(values: np.ndarray) -> np.ndarray:
@@ -73,15 +89,18 @@ def make_fake(subject_ids, seed: int = 0, burden=None, strength: float = 0.8,
             np.round(clinical["nbss_total"] - drop), 0, 74).astype(int)
 
     rows = []
-    for conn in connection_names():
+    for analysis, source, target in fc_connections():
+        planted = (analysis, connection_label(analysis, source, target)) in PLANTED
         shared = rng.normal(0, 0.15, n)  # a subject's two states resemble each other
+        # within-network values sit higher than between-network ones, as they do in real data
+        level = 0.45 if analysis == "yeo7" and source == target else 0.2
         for state in ("full", "empty"):
-            values = 0.2 + shared + rng.normal(0, 0.12, n)
-            if conn == PLANTED_CONNECTION and state == "full":
-                values = 0.2 - 0.2 * mix()
+            values = level + shared + rng.normal(0, 0.12, n)
+            if planted and state == "full":
+                values = level - 0.2 * mix()
             rows.append(pd.DataFrame({
-                "subject_id": ids, "state": state, "connection": conn,
-                "fc_z": np.round(values, 4),
+                "subject_id": ids, "state": state, "analysis": analysis,
+                "source": source, "target": target, "fc_z": np.round(values, 4),
             }))
     fc = pd.concat(rows, ignore_index=True)
     return clinical, fc

@@ -36,8 +36,10 @@ group 0), with a 95% bootstrap interval. Group 1 is "DO present" or "responder".
 
 **p and q.** `p` is the unadjusted p-value. For the FC questions many connections are
 tested at once, so `q` is the Benjamini-Hochberg false discovery rate, computed across
-connections within one exposure and one bladder state (for example: total lesion volume,
-full bladder). Read FC results by `q`: among results with q below 0.05, about 5% are
+connections within one exposure, one bladder state and one FC analysis (for example:
+total lesion volume, full bladder, ROI-to-ROI). ROI-to-ROI, seed-based and Yeo7 network
+results are separate families, so adding Yeo7 pairs does not change the q-values of the
+ROI-to-ROI results. Read FC results by `q`: among results with q below 0.05, about 5% are
 expected to be false alarms. The other questions report `p` only, with no adjustment
 across outcomes or exposures, so a single p just under 0.05 among a dozen tests is weak
 evidence.
@@ -52,7 +54,7 @@ correlation rests on the few who do, and should be read with that in mind.
 
 | | Exposure or grouping | Outcome | Test |
 |---|---|---|---|
-| Q1 | total lesion volume (primary), lesion count (secondary) | each FC connection, in the full state, the empty state, and the change | Spearman, FDR across connections |
+| Q1 | total lesion volume (primary), lesion count (secondary) | each FC connection (ROI-to-ROI, seed-based and Yeo7 network), in the full state, the empty state, and the change | Spearman, FDR across connections within one analysis |
 | Q2 | ATR and SLF lesion volume | the same FC outcomes | Spearman, FDR across connections |
 | Q3 | detrusor overactivity present or absent | total, ATR and SLF lesion volume | Mann-Whitney |
 | Q4 | total, ATR and SLF lesion volume | NBSS total (primary), three bladder-diary measures (secondary) | Spearman |

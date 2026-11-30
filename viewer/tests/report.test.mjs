@@ -17,8 +17,8 @@ const measurements = [
 ];
 
 const test_row = (extra) => ({
-  question: "q1_total_burden_fc", role: "primary", exposure: "total lesion volume", outcome: "FC full: a__b",
-  state: "full", connection: "a__b", test: "spearman", n: 20, estimate: -0.6, ci_low: -0.8, ci_high: -0.2,
+  question: "q1_total_burden_fc", role: "primary", exposure: "total lesion volume", outcome: "FC full, ROI-to-ROI: a__b",
+  state: "full", analysis: "roi", connection: "a__b", test: "spearman", n: 20, estimate: -0.6, ci_low: -0.8, ci_high: -0.2,
   p: 0.004, q: 0.02, status: "ok", ...extra,
 });
 
@@ -29,12 +29,12 @@ const summary = {
     settings: { stats: { alpha: 0.05, volume_scale: "normalized" } } },
   descriptives: [
     { group: "all", variable: "lesion_volume_norm_ml", n: 20, mean: 32.2, sd: 26.9, median: 25.9, q1: 5.8, q3: 53.3, suppressed: false, n_nonzero: 20 },
-    { group: "all", variable: "fc__full__a__b", n: 19, mean: 0.2, sd: 0.1, median: 0.2, q1: 0.1, q3: 0.3, suppressed: false, n_nonzero: 19 },
+    { group: "all", variable: "fc__full__roi__a__b", n: 19, mean: 0.2, sd: 0.1, median: 0.2, q1: 0.1, q3: 0.3, suppressed: false, n_nonzero: 19 },
     { group: "DO present", variable: "lesion_volume_norm_ml", n: 2, mean: null, sd: null, median: null, q1: null, q3: null, suppressed: true, n_nonzero: null },
   ],
   tests: [
     test_row({}),
-    test_row({ connection: "c__d", outcome: "FC full: c__d", q: 0.6, p: 0.4, estimate: 0.1 }),
+    test_row({ connection: "c__d", outcome: "FC full, ROI-to-ROI: c__d", q: 0.6, p: 0.4, estimate: 0.1 }),
     test_row({ question: "q3_detrusor_overactivity", exposure: "DO present vs DO absent", outcome: "total lesion volume",
       test: "mann_whitney", n_group1: 2, n_group0: 18, status: "skipped: needs 6 in total and 3 per group",
       estimate: null, p: null, q: null, state: "", connection: "" }),
@@ -96,6 +96,7 @@ test("the page has the scans, the cohort, and a section per question that ran", 
   assert.ok(html.includes('data-scan="s1"'));
   assert.ok(html.includes("Connections with q below 0.05"));
   assert.ok(html.includes("a__b") && !html.includes(">c__d<"));   // only the one that passed
+  assert.ok(html.includes("<td>ROI-to-ROI</td>"));                  // the analysis is named in full
   assert.ok(html.includes("withheld, group too small"));
   assert.ok(html.includes("skipped: needs 6 in total"));
   assert.ok(!html.includes("fc__full__a__b"));                     // FC columns stay out of the cohort table

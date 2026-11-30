@@ -120,23 +120,27 @@ def test_planted_effects_are_found_and_survive_fdr():
     cfg = from_dict({})
     res = run_analyses(subject_table(), cfg)
     q1 = res[(res.question == "q1_total_burden_fc") & (res.exposure == "total lesion volume")]
-    planted = q1[(q1.state == "full") & (q1.connection == fakedata.PLANTED_CONNECTION)].iloc[0]
-    assert planted["estimate"] < -0.5 and planted["q"] < 0.05
-    others = q1[(q1.state == "full") & (q1.connection != fakedata.PLANTED_CONNECTION)]
-    assert (others["q"] > 0.05).all()
+    full = q1[q1.state == "full"]
+    is_planted = pd.Series(list(zip(full.analysis, full.connection)), index=full.index).isin(
+        fakedata.PLANTED)
+    assert is_planted.sum() == len(fakedata.PLANTED) == 3
+    assert (full[is_planted]["estimate"] < -0.5).all() and (full[is_planted]["q"] < 0.05).all()
+    assert (full[~is_planted]["q"] > 0.05).all()
     nbss = res[(res.question == "q4_symptom_severity") & (res.outcome == "nbss_total")
                & (res.exposure == "total lesion volume")].iloc[0]
     assert nbss["estimate"] > 0.5 and nbss["p"] < 0.001 and nbss["role"] == "primary"
 
 
-def test_fdr_runs_within_exposure_and_state_across_connections_only():
+def test_fdr_runs_within_exposure_state_and_analysis_across_connections_only():
     cfg = from_dict({})
     res = run_analyses(subject_table(), cfg)
-    n_conn = len(fakedata.connection_names())
+    per_analysis = pd.Series([a for a, _ in fakedata.connection_names()]).value_counts()
     fc_rows = res[res.question.isin(["q1_total_burden_fc", "q2_tract_load_fc"])]
-    # q1: volume + count, q2: two tracts. each over three states
-    assert fc_rows["family"].nunique() == (2 + 2) * 3
-    assert (fc_rows.groupby("family").size() == n_conn).all()
+    # q1: volume + count, q2: two tracts. each over three states and three analyses
+    assert fc_rows["family"].nunique() == (2 + 2) * 3 * 3
+    for _, family in fc_rows.groupby("family"):
+        assert family["analysis"].nunique() == 1
+        assert len(family) == per_analysis[family["analysis"].iloc[0]]
     for _, family in fc_rows.groupby("family"):
         assert family["q"].to_numpy() == pytest.approx(fdr_bh(family["p"]))
     rest = res[~res.question.isin(["q1_total_burden_fc", "q2_tract_load_fc"])]
@@ -158,12 +162,13 @@ def test_question_layout_and_q5_off_by_default():
 
 def test_normalized_or_raw_volume_is_chosen_by_the_config():
     table = subject_table()
-    target = fc_column("full", fakedata.PLANTED_CONNECTION)
+    analysis, conn = fakedata.PLANTED[0]
+    target = fc_column("full", analysis, conn)
 
     def rho(cfg):
         res = run_analyses(table, cfg)
         row = res[(res.question == "q1_total_burden_fc") & (res.exposure == "total lesion volume")
-                  & (res.state == "full") & (res.connection == fakedata.PLANTED_CONNECTION)]
+                  & (res.state == "full") & (res.analysis == analysis) & (res.connection == conn)]
         return row["estimate"].iloc[0]
 
     assert rho(from_dict({})) == pytest.approx(
@@ -207,15 +212,14 @@ def test_small_cohort_reports_skipped_tests_instead_of_dropping_them():
 
 def test_fc_tests_use_only_subjects_scanned_in_both_states():
     table = subject_table(30)
-    conn = fakedata.PLANTED_CONNECTION
-    full, empty = fc_column("full", conn), fc_column("empty", conn)
-    table.loc[:4, empty] = np.nan                       # five subjects have no empty-bladder value
-    table.loc[:4, fc_column("change", conn)] = np.nan
+    analysis, conn = fakedata.PLANTED[0]
+    table.loc[:4, fc_column("empty", analysis, conn)] = np.nan   # five subjects lack an empty value
+    table.loc[:4, fc_column("change", analysis, conn)] = np.nan
 
     def n_for(cfg, state):
         res = run_analyses(table, cfg)
         row = res[(res.question == "q1_total_burden_fc") & (res.exposure == "total lesion volume")
-                  & (res.state == state) & (res.connection == conn)]
+                  & (res.state == state) & (res.analysis == analysis) & (res.connection == conn)]
         return int(row["n"].iloc[0])
 
     strict = from_dict({})
@@ -226,9 +230,9 @@ def test_fc_tests_use_only_subjects_scanned_in_both_states():
 
 def test_a_supplied_change_value_counts_without_the_two_states():
     table = subject_table(30)
-    conn = "seed01__roi01"
-    table[fc_column("full", conn)] = np.nan             # exported as differences only
-    table[fc_column("empty", conn)] = np.nan
+    conn = "seed01__cluster02"
+    table[fc_column("full", "sbc", conn)] = np.nan      # exported as differences only
+    table[fc_column("empty", "sbc", conn)] = np.nan
     res = run_analyses(table, from_dict({}))
     rows = res[(res.question == "q1_total_burden_fc") & (res.exposure == "total lesion volume")
                & (res.connection == conn)].set_index("state")

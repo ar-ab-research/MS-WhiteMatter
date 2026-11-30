@@ -2,7 +2,8 @@
 
 Rank-based throughout: Spearman for two continuous variables, Mann-Whitney for two
 groups. Every test is two-sided. Benjamini-Hochberg is applied across functional
-connectivity outcomes only, within one exposure and one bladder state at a time.
+connectivity outcomes only, within one exposure, one bladder state and one FC analysis
+(ROI-to-ROI, seed-based or Yeo7) at a time.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from scipy import stats as sps
 from statsmodels.stats.multitest import multipletests
 
 from mslb.config import Config
+from mslb.schemas import ANALYSIS_LABELS, fc_column, parse_fc_column
 
 STATES = ("full", "empty", "change")
 SYMPTOM_OUTCOMES = [
@@ -153,14 +155,9 @@ def volume_exposures(cfg: Config, total: bool = True) -> list[tuple[str, str]]:
              volume_column(n, cfg)) for n in names]
 
 
-def fc_outcomes(table: pd.DataFrame) -> list[tuple[str, str, str]]:
-    """(column, state, connection) for every FC column in the subject table."""
-    out = []
-    for col in table.columns:
-        if col.startswith("fc__"):
-            _, state, connection = col.split("__", 2)
-            out.append((col, state, connection))
-    return out
+def fc_outcomes(table: pd.DataFrame) -> list[tuple[str, str, str, str]]:
+    """(column, state, analysis, connection) for every FC column in the subject table."""
+    return [(col, *parse_fc_column(col)) for col in table.columns if col.startswith("fc__")]
 
 
 def _n_nonzero(series: pd.Series) -> int:
@@ -174,7 +171,8 @@ def _missing(table: pd.DataFrame, cols) -> list[str]:
 
 def _row(question, role, exposure, outcome, result, **extra) -> dict:
     row = {"question": question, "role": role, "exposure": exposure, "outcome": outcome,
-           "state": "", "connection": "", "family": "", "q": np.nan, "p_adjustment": "none"}
+           "state": "", "analysis": "", "connection": "", "family": "", "q": np.nan,
+           "p_adjustment": "none"}
     row.update(result)
     row.update(extra)
     return row
@@ -188,15 +186,15 @@ def fc_values(table: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     counts when the other state is there too. The change column needs no such rule: it
     is either computed from both states or supplied as a difference.
     """
-    cols = [c for c, _, _ in fc_outcomes(table)]
+    cols = [c for c, *_ in fc_outcomes(table)]
     out = table[cols].apply(pd.to_numeric, errors="coerce")
     if not cfg.stats.fc_require_both_states:
         return out
-    for col, state, connection in fc_outcomes(table):
+    for col, state, analysis, connection in fc_outcomes(table):
         other = {"full": "empty", "empty": "full"}.get(state)
         if other is None:
             continue
-        partner = f"fc__{other}__{connection}"
+        partner = fc_column(other, analysis, connection)
         if partner in out.columns:
             out[col] = out[col].where(table[partner].notna())
         else:
@@ -212,19 +210,22 @@ def _fc_block(table, cfg, question, exposures) -> list[dict]:
         if col not in table.columns:
             continue
         for state in STATES:
-            family = f"{question} | {label} | {state}"
-            block = []
-            for fc_col, fc_state, connection in fc_outcomes(table):
-                if fc_state != state:
-                    continue
-                res = spearman(table[col], fc[fc_col], st.bootstrap_resamples, st.seed, st.min_n)
-                block.append(_row(question, role, label, f"FC {state}: {connection}", res,
-                                  state=state, connection=connection, family=family,
-                                  n_nonzero_exposure=_n_nonzero(table[col]),
-                                  p_adjustment="fdr_bh across connections"))
-            for row, q in zip(block, fdr_bh([r["p"] for r in block])):
-                row["q"] = float(q)
-            rows.extend(block)
+            outcomes = [o for o in fc_outcomes(table) if o[1] == state]
+            for analysis in dict.fromkeys(a for _, _, a, _ in outcomes):
+                family = f"{question} | {label} | {state} | {analysis}"
+                block = []
+                for fc_col, _, fc_analysis, connection in outcomes:
+                    if fc_analysis != analysis:
+                        continue
+                    res = spearman(table[col], fc[fc_col], st.bootstrap_resamples, st.seed, st.min_n)
+                    outcome = f"FC {state}, {ANALYSIS_LABELS.get(analysis, analysis)}: {connection}"
+                    block.append(_row(question, role, label, outcome, res, state=state,
+                                      analysis=analysis, connection=connection, family=family,
+                                      n_nonzero_exposure=_n_nonzero(table[col]),
+                                      p_adjustment="fdr_bh across connections"))
+                for row, q in zip(block, fdr_bh([r["p"] for r in block])):
+                    row["q"] = float(q)
+                rows.extend(block)
     return rows
 
 
@@ -294,7 +295,7 @@ def run_analyses(table: pd.DataFrame, cfg: Config) -> pd.DataFrame:
         rows += _group_block(table, cfg, "q5_treatment_response", responder(table, cfg),
                              ("responder", "non-responder"))
 
-    columns = ["question", "role", "exposure", "outcome", "state", "connection", "test",
+    columns = ["question", "role", "exposure", "outcome", "state", "analysis", "connection", "test",
                "n", "n_group1", "n_group0", "n_nonzero_exposure", "estimate_name", "estimate",
                "ci_low", "ci_high", "shift", "shift_ci_low", "shift_ci_high", "statistic",
                "p", "q", "p_adjustment", "family", "status"]
