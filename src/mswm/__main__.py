@@ -1,5 +1,5 @@
 import sys
 
-from mslb.cli import main
+from mswm.cli import main
 
 sys.exit(main())

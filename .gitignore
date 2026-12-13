@@ -2,9 +2,10 @@
 data/
 outputs/
 cache/
-# the public demo scans the site is built from. they reach github through the gh-pages
-# branch only, never through main
-viewer/public/data/
+# the synthetic demo: public scans, the cohort built from them and its outputs
+demo/
+# the public site is built here and pushed to gh-pages only, never to main
+site/
 
 # the local config holds local paths. config.example.yaml is the committed one
 /config.yaml
@@ -23,6 +24,7 @@ viewer/public/data/
 *.xls
 *.csv
 *.tsv
+*.netcc
 # the empty schema templates are the one exception
 !templates/*.csv
 
@@ -31,16 +33,13 @@ viewer/public/data/
 venv/
 __pycache__/
 *.pyc
-*.pyo
 *.egg-info/
 build/
 .pytest_cache/
 
-# viewer
-node_modules/
-dist/
-.vite/
-
-# agent tooling config and working notes, local only
+# editor and system files
 .claude/
-PLAN.md
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

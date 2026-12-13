@@ -2,7 +2,7 @@
 
 Checks file paths (and sizes) against the rules below and reports every one that
 breaks them. Runs three ways: the pre-commit hook calls this file directly with
---staged, `mslb check-data` runs it over everything tracked, and the tests call
+--staged, `python run.py check-data` runs it over everything tracked, and the tests call
 check_paths. Standard library only, so the hook works before anything is installed.
 """
 from __future__ import annotations
@@ -13,9 +13,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-# imaging, arrays, model weights, spreadsheets, stats-package files
+# imaging and what describes it, arrays, model weights, spreadsheets, stats-package files
 BLOCKED_SUFFIXES = (
-    ".nii", ".nii.gz", ".mgz", ".mgh", ".dcm", ".ima", ".nrrd", ".mha", ".mhd",
+    ".nii", ".nii.gz", ".bval", ".bvec", ".bvals", ".bvecs",
+    ".mgz", ".mgh", ".dcm", ".ima", ".nrrd", ".mha", ".mhd",
     ".img", ".hdr", ".npy", ".npz", ".pt", ".pth", ".h5", ".hdf5", ".mat",
     ".xlsx", ".xls", ".sav", ".rds", ".rdata", ".parquet", ".feather", ".pkl",
 )
@@ -25,14 +26,16 @@ TABLE_SUFFIXES = (".csv", ".tsv")
 TABLE_DIRS = ("templates",)
 
 # pipeline inputs and outputs, and local tool state
-BLOCKED_DIRS = ("data", "outputs", "cache", "viewer/public/data", ".claude")
+BLOCKED_DIRS = ("data", "outputs", "cache", "demo", "site", ".claude", ".venv")
 
 # the local config carries local paths. config.example.yaml is the committed one
 BLOCKED_FILES = ("config.yaml",)
+# names that only ever hold a person's own scratch notes
+BLOCKED_NAMES = ("plan.md", "todo.md", "notes.md")
 
 MAX_BYTES = 1_000_000
-# generated lockfiles can be large and carry no data
-SIZE_EXEMPT = ("viewer/package-lock.json",)
+# the viewer's one third-party library, vendored so it runs without node or a network
+SIZE_EXEMPT = ("viewer/vendor/three.module.min.js",)
 
 
 @dataclass(frozen=True)
@@ -60,6 +63,8 @@ def check_path(path: str, size: int | None = None) -> Violation | None:
             return Violation(text, f"is under {folder}/, which holds local data")
     if text in BLOCKED_FILES:
         return Violation(text, "is the local config, commit config.example.yaml instead")
+    if posix.name.lower() in BLOCKED_NAMES:
+        return Violation(text, "is a working note, not part of the project")
     for suffix in BLOCKED_SUFFIXES:
         if lower.endswith(suffix):
             return Violation(text, f"{suffix} files are never committed")
