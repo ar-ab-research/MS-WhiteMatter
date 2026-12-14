@@ -1,12 +1,14 @@
 table,column,type,allowed,needed_for,description
-clinical,subject_id,id,,always,"Coded subject ID. Must match the T1 file or folder name. No names, dates or record numbers."
-clinical,do_present,binary,0 or 1,q3_detrusor_overactivity,"Detrusor overactivity on urodynamics: 1 present, 0 absent."
-clinical,nbss_total,number,0 to 74,"q4_symptom_severity, q5_treatment_response","Neurogenic Bladder Symptom Score, total, at baseline."
-clinical,diary_voids_per_day,number,>= 0,q4_symptom_severity,Bladder diary: mean voids per day at baseline.
-clinical,diary_urgency_per_day,number,>= 0,q4_symptom_severity,Bladder diary: mean urgency episodes per day at baseline.
-clinical,diary_incontinence_per_day,number,>= 0,q4_symptom_severity,Bladder diary: mean incontinence episodes per day at baseline.
-clinical,arm,choice,active | sham,q5_treatment_response,Treatment arm. Only read when q5 is on.
-clinical,nbss_total_post,number,0 to 74,q5_treatment_response,NBSS total right after treatment. Only read when q5 is on.
+clinical,subject_id,id,,always,"Coded subject ID. Must match the scan folder's name. No names, dates or record numbers."
+clinical,cohort,choice,msbladder | ioab | healthy,always,Which study the subject is from. RQ1 to RQ7 use the msbladder rows only. RQ8 compares all three.
+clinical,sex,choice,female | male,rq8_cohorts,Sex. The cohort comparison (RQ8) is made in women only.
+clinical,age,number,18 to 120,rq8_cohorts,Age in years at the baseline scan. The cohort comparison is adjusted for it.
+clinical,scanner_field_t,number,1 to 11.7,optional,"Field strength of the scanner the diffusion scan was taken on, in tesla (3 or 7). Optional. When cohorts differ in it, their comparison is flagged as confounded by scanner."
+clinical,do_present,binary,0 or 1,rq6_detrusor_overactivity,"Detrusor overactivity on urodynamics: 1 present, 0 absent."
+clinical,nbss_total,number,0 to 74,rq7_symptom_severity,"Neurogenic Bladder Symptom Score, total, at baseline."
+clinical,diary_voids_per_day,number,>= 0,rq7_symptom_severity,3-day bladder diary: mean voids per day at baseline.
+clinical,diary_urgency_per_day,number,>= 0,rq7_symptom_severity,3-day bladder diary: mean urgency episodes per day at baseline.
+clinical,diary_incontinence_per_day,number,>= 0,rq7_symptom_severity,3-day bladder diary: mean incontinence episodes per day at baseline.
 fc,subject_id,id,,always,"Coded subject ID, as in the clinical table."
 fc,state,choice,full | empty | change,always,Bladder state of the scan. 'change' rows are optional: without them the pipeline computes full minus empty itself.
 fc,analysis,choice,roi | sbc | yeo7,always,"Which FC analysis the row comes from: roi (ROI-to-ROI), sbc (seed-based, a seed to a target cluster or region) or yeo7 (Yeo 7-network, between two networks or within one)."
