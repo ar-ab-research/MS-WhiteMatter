@@ -1,93 +1,104 @@
 # How to read the results
 
-Everything below refers to the files in `outputs/shareable/` unless it says otherwise.
+There are two places results end up:
 
-## What is measured
+- `outputs/local/subjects.csv` has one row per subject with every measurement. It stays
+  on your machine.
+- `outputs/shareable/` has group results only, and is fine to share.
 
-| Column | Meaning |
+This page explains the columns and the tests.
+
+## What gets measured
+
+### Lesions
+
+| Column | What it is |
 |---|---|
-| `lesion_volume_ml` | Volume of everything MindGlide labels as lesion on the T1, after dropping specks smaller than `min_lesion_mm3`. |
-| `lesion_count` | Number of separate lesions in that same mask. Voxels that touch, even by a corner, are one lesion. |
-| `head_scale` | Head-size factor: template volume divided by the subject's head volume, from the affine part of the registration to the MNI template. Above 1 means a head smaller than the template. Values around 1.1 to 1.6 are normal, because the template is larger than most heads. |
-| `lesion_volume_norm_ml` | `lesion_volume_ml × head_scale`. The lesion volume the subject would have if their head were the size of the template. This is what "adjusted for head size" means, and it is the default in the tests. |
-| `etiv_ml` | Template brain-mask volume divided by `head_scale`. A rough stand-in for intracranial volume, for orientation only. The tests use `head_scale`, not this. |
-| `tract_ATR_ml`, `tract_SLF_ml` | Lesion volume lying inside the tract, both sides added. `_norm_ml` is the head-size-adjusted version. `_pct` is the share of the tract that is lesioned. |
-| `tract_*_L`, `_R`, `SLF_temporal` | The same per side, and for the temporal part of the SLF. Reported, not tested. |
-| `reg_similarity`, `reg_ok` | A check on the registration. When `reg_ok` is false the head-size and tract values for that subject are left empty and the subject drops out of the tests that need them. |
+| `lesion_volume_ml` | Total lesion volume on the FLAIR, in mL. Tiny specks (under `lesions.min_lesion_mm3`) are dropped first. |
+| `lesion_count` | How many separate lesions there are. Lesions that touch, even at a corner, count as one. |
+| `head_scale` | How much the head had to be scaled to match the template. Over 1 means the head is smaller than the template, which is normal; 1.1 to 1.6 is typical. |
+| `*_adj_ml` | A volume multiplied by `head_scale`, so people with different head sizes can be compared. These adjusted volumes are the ones that get tested. |
+| `black_hole_volume_ml` | Lesion that's also dark on the T1 (as dark as cortical grey matter or darker). `black_hole_pct_of_lesion` is how much of the lesion volume that is. |
+| `reg_similarity`, `flair_t1_overlap`, `reg_ok` | Checks that the scans lined up properly. If `reg_ok` is false, that person's adjusted volumes and tract values are left blank and they're left out of those tests. |
 
-Set `stats.volume_scale: raw` in the config to test raw volumes instead of adjusted ones.
+### Tracts
+
+| Column | What it is |
+|---|---|
+| `lesion_{tract}_ml`, `_adj_ml` | Lesion volume inside the tract (both sides together), raw and adjusted for head size. `_pct` is the percentage of the tract that's lesion. |
+| `fa_{tract}`, `md_{tract}` | Average FA and MD in the tract, using only voxels with FA of 0.2 or more. FA has no unit; MD is in 10⁻³ mm²/s. |
+| `fa_{tract}_allvox` | Same thing without the 0.2 cutoff. |
+| `fa_{tract}_nawm` | FA of just the healthy-looking part of the tract, with the lesions and a one-voxel border around them taken out. |
+| `tract_{tract}_voxels` | How many voxels the tract covers. If it's too few, or the scan doesn't reach that far down (it happens with the brainstem), the value is left blank. |
+| `*_L`, `*_R`, `CC_genu`, `IC_posterior_limb`, `Brainstem_CST`... | Each side and each part on its own. These are there to look at, not tested. |
+
+### Whole brain and scan quality
+
+| Column | What it is |
+|---|---|
+| `fa_wholebrain`, `md_wholebrain` | Average FA and MD along the white matter skeleton (the centre lines of the tracts). |
+| `skeleton_coverage_pct` | How much of the skeleton the scan covers. |
+| `fa_reg_similarity`, `fa_reg_ok` | Check that the FA map lined up with the template. If it failed, tract FA and MD are left blank. |
+| `motion_mean_mm`, `motion_max_mm` | How much the head moved during the diffusion scan. |
+| `n_directions`, `b_value`, `n_b0`, `acq_as_expected` | What the diffusion scan actually was. A scan that doesn't match the expected protocol still gets processed, but it's flagged. |
 
 ## The tests
 
-Every test is rank-based and two-sided. Subjects with a missing value are left out of
-that one test, and the `n` column says how many went in.
+Every test is two-sided. If someone is missing a value, they're left out of that test
+only, and the `n` column tells you how many people went in.
 
-**Spearman correlation** (lesion burden against FC, and against symptom scores).
-`estimate` is rho, from -1 to +1. Positive means the two rise together. The interval is
-a 95% bootstrap interval: if it spans zero, the data are compatible with no association.
-The p-value uses the usual t approximation, which is rough below about ten subjects.
+**Spearman correlation** (RQ1 to 5 and RQ7). The `estimate` is rho, between -1 and +1.
+Positive means the two go up together. If the 95% interval crosses zero, the data are
+consistent with no relationship.
 
-**Mann-Whitney test** (lesion burden in two groups). `estimate` is the rank-biserial
-correlation: take every pair of one subject from each group, and it is the share of pairs
-where group 1 has the larger value minus the share where group 0 does. +1 means every
-group 1 subject is above every group 0 subject, 0 means no separation. `shift` is the
-Hodges-Lehmann estimate, the typical difference between the groups in mL (group 1 minus
-group 0), with a 95% bootstrap interval. Group 1 is "DO present" or "responder".
+**Mann-Whitney test** (RQ6). The `estimate` runs from -1 to +1. At +1, everyone with DO
+scored higher than everyone without. `shift` is the typical difference between the two
+groups in the measure's own units (DO minus no DO).
 
-**p and q.** `p` is the unadjusted p-value. For the FC questions many connections are
-tested at once, so `q` is the Benjamini-Hochberg false discovery rate, computed across
-connections within one exposure, one bladder state and one FC analysis (for example:
-total lesion volume, full bladder, ROI-to-ROI). ROI-to-ROI, seed-based and Yeo7 network
-results are separate families, so adding Yeo7 pairs does not change the q-values of the
-ROI-to-ROI results. Read FC results by `q`: among results with q below 0.05, about 5% are
-expected to be false alarms. The other questions report `p` only, with no adjustment
-across outcomes or exposures, so a single p just under 0.05 among a dozen tests is weak
-evidence.
+**Linear model** (RQ8, women only). Each measure is compared across the three groups,
+adjusting for age. The `linear_model_omnibus` row asks whether the groups differ at all.
+The `linear_model` rows compare MSBladder with each of the other groups, with a 95%
+interval. `std_effect` puts that difference in standard deviations. `p_rank` repeats the
+test on ranks, to check that one or two odd values aren't driving it.
 
-**Status.** A test that could not be run says why (`skipped: n below 6`, `skipped: no
-variation`) and has no numbers. It is listed so that nothing disappears silently.
+**TBSS** (RQ6 to 8). Instead of averaging over a tract, this tests every point along the
+skeleton. The p values are corrected for testing the whole skeleton at once. The summary
+tells you how many points came out significant in each direction. You can see the maps
+in the viewer and in `outputs/shareable/tbss/`.
 
-**n above zero.** Tract lesion load is often zero. When most subjects have none, a
-correlation rests on the few who do, and should be read with that in mind.
+**p, q and Holm:**
+- `p` is the plain, unadjusted p value.
+- `q` is for the FC questions, where lots of connections are tested at once. Among
+  results with q under 0.05, you'd expect about 5% to be false alarms.
+- `p_holm` is for the six tracts. It keeps the chance of even one false positive across
+  the six at 5%.
+- A single test, like total lesion volume or whole-brain FA, isn't adjusted.
+- FA is the main measure. MD is exploratory, so look at its overall pattern rather than
+  at single results.
 
-## The questions
+**Skipped tests.** If a test couldn't run, it says why (for example `skipped: n below 6`).
+It's still listed so nothing quietly disappears.
 
-| | Exposure or grouping | Outcome | Test |
-|---|---|---|---|
-| Q1 | total lesion volume (primary), lesion count (secondary) | each FC connection (ROI-to-ROI, seed-based and Yeo7 network), in the full state, the empty state, and the change | Spearman, FDR across connections within one analysis |
-| Q2 | ATR and SLF lesion volume | the same FC outcomes | Spearman, FDR across connections |
-| Q3 | detrusor overactivity present or absent | total, ATR and SLF lesion volume | Mann-Whitney |
-| Q4 | total, ATR and SLF lesion volume | NBSS total (primary), three bladder-diary measures (secondary) | Spearman |
-| Q5 | responder or non-responder, active arm only | baseline total, ATR and SLF lesion volume | Mann-Whitney |
+## What the results can't tell you
 
-FC change is the full-bladder value minus the empty-bladder value. The FC questions are
-about subjects scanned in both bladder states, so a subject enters an FC test for a
-connection only when both their full and their empty value are there (or a change value
-was supplied directly). `stats.fc_require_both_states: false` lifts that rule. Q5 is off
-unless the config turns it on and sets the response threshold.
+- They're associations. They don't show that lesions cause anything.
+- With a small group the intervals are wide. A wide interval that crosses zero doesn't
+  mean there's no effect, just that there isn't enough data to tell.
+- Many people have no lesion at all in a given tract. When that's most of the group, a
+  correlation depends on the few people who do.
+- The tracts come from an atlas fitted to each brain, not from each person's own
+  tractography.
+- In RQ5, whole-tract FA includes the lesions themselves, so part of the relationship is
+  built in. The healthy-looking FA (`_nawm`) is the fairer test.
+- Healthy controls were scanned at 7T and everyone else at 3T, so a difference between
+  MSBladder and healthy could just be the scanner.
+- "Black holes" here are dark spots on the research T1 (MPRAGE). They're not quite the
+  same as the black holes radiologists call on clinical T1 scans.
 
-## Where to find things
+## What's safe to share
 
-`mslb view` shows all of this in the browser. The **Scans** side has one scan's
-measurements beside its images. **Group results** has the table of every scan's
-measurements, the cohort summary, and one section per question, in the same order as the
-table above. Both can be copied as text.
+Everything in `outputs/shareable/` is group-level: counts, averages, test results and
+maps on the template. There are no subject IDs, no individual values, and no minimums or
+maximums (those would be one person's value). Any group smaller than three is left out.
 
-## What the summary can and cannot say
-
-- These are associations in one sample. They do not show that lesions cause anything.
-- With a small sample the intervals are wide. An interval that spans zero is not evidence
-  of no effect, only of not enough data to tell.
-- The lesion mask comes from T1 alone. T1 shows fewer lesions than FLAIR, and shows them
-  smaller. On the public Open MS scans, MindGlide's T1-only volume ranks subjects much as
-  expert masks do, while voxel-by-voxel overlap with those masks is modest
-  (`mslb validate-openms` reproduces the numbers). Volumes are therefore better trusted
-  for ordering subjects than as absolute amounts, which is what the rank-based tests use.
-- The tracts are atlas regions warped onto each subject, not that subject's own tracts.
-
-## What may be shared
-
-`outputs/shareable/` holds counts, means, SDs, medians, quartiles and test results. It has
-no subject IDs, no per-subject values and no minimum or maximum (those are one person's
-value). Statistics for a group smaller than `report.min_cell_n` are withheld. Everything
-in `outputs/local/` is per subject and stays where it is.
+Everything in `outputs/local/` is about individual people and should stay where it is.
