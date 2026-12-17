@@ -140,7 +140,11 @@ def test_site_notes_are_written_by_the_site_build_only():
     text = site.about_text(index, ["syn-ms01"])
     assert "3 subjects (2 MSBladder, 1 iOAB)" in text and "scans of 1 subject are" in text
     assert "the results use all 3" in text
-    empty = {"tests": [{"test": "tbss_tfce", "status": "ok", "estimate": 0}]}
-    found = {"tests": [{"test": "tbss_tfce", "status": "ok", "estimate": 12}]}
-    assert site._no_tbss_voxels(empty) and not site._no_tbss_voxels(found)
-    assert not site._no_tbss_voxels({"tests": []})
+    row = {"test": "tbss_tfce", "status": "ok", "exposure": "MSBladder vs iOAB", "outcome": "skeleton FA, lower in MSBladder"}
+    empty = {"tests": [{**row, "estimate": 0}, {**row, "estimate": 0}]}
+    some = {"tests": [{**row, "estimate": 0}, {**row, "estimate": 12}]}
+    every = {"tests": [{**row, "estimate": 3}]}
+    assert site.tbss_note(empty).startswith("Why the maps are empty")
+    assert "1 of the 1 maps" not in site.tbss_note(some)
+    assert "MSBladder vs iOAB, FA, lower in MSBladder, has 12 significant voxels" in site.tbss_note(some)
+    assert site.tbss_note(every) == "" and site.tbss_note({"tests": []}) == ""

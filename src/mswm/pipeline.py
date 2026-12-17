@@ -234,7 +234,7 @@ def run_tbss(table: pd.DataFrame, cfg: Config, log=print) -> list[dict]:
             record = {"design": d["name"], "metric": metric, "label": d["label"], "n": len(sub),
                       "permutations": cfg.tbss.permutations, "positive_means": d["positive"], **summary}
             tbss.write_record(folder, name, record)
-            for direction, word in (("pos", d["positive"]), ("neg", d["positive"].replace("higher", "lower"))):
+            for direction, word in (("pos", d["positive"]), ("neg", d["positive"].replace("higher", "lower", 1))):
                 rows.append({
                     "question": d["question"], "role": role, "exposure": d["label"],
                     "outcome": f"skeleton {metric}, {word}", "test": "tbss_tfce", "n": len(sub),

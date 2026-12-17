@@ -45,7 +45,9 @@ are made up, with six effects planted on purpose.
 | RQ5 | CR FA falls with CR lesion load | rho −0.32, Holm p 0.77 | no |
 | RQ8 | Lower whole-brain FA in MSBladder than iOAB | −0.010, p 0.28 | no |
 
-No voxel on the TBSS skeleton came out significant in any map.
+On the TBSS skeleton, one of the six maps found something: FA lower in MSBladder than in
+iOAB in 473 voxels (smallest p 0.034), the direction the lesions were written in. The other
+five maps (DO, NBSS, and MD for RQ8) found nothing.
 
 ### Why two effects were missed
 
@@ -54,7 +56,8 @@ averages 0.29, against about 0.47 in the white matter around them. They just don
 whole tract by much: each synthetic patient's diffusion scan comes from a different healthy
 person, and FA differs more between people than the lesions move a tract's average. With
 20 MSBladder subjects (RQ5) and 26 women in the MSBladder against iOAB comparison (RQ8),
-there isn't enough power to see an effect that size. The study itself will have this same
+there isn't enough power to see an effect that size. The voxelwise RQ8 test, which looks at
+each part of the skeleton on its own, did pick it up in a small area. The study itself will have this same
 problem if its real effects are this small, so it's worth keeping in mind when reading a
 null result for RQ5 or RQ8.
 
@@ -73,7 +76,27 @@ rerun:
 | RQ5, ATR / SLF / CC / CR / IC | rho −0.62 to −0.91, Holm p 0.008 or lower | 5 of 5 |
 | RQ5, brainstem | not testable: no Open MS patient has a brainstem lesion | – |
 | RQ8, six tracts and whole brain | p 0.0002 or lower | 7 of 7 |
-| RQ8, TBSS | 43% of the skeleton significant, all in the planted direction | yes |
+| RQ8, TBSS | 38% of the skeleton significant, all in the planted direction | yes |
 
 All 13 testable effects were found. So the misses above come from the effect size and the
 sample size, not from the tests.
+
+## TBSS against FSL
+
+The voxelwise tests are written in Python rather than calling FSL, so they were checked
+against FSL 6 (`randomise` and the `tbss_*` scripts) on the RQ8 FA comparison, 26 subjects.
+
+- **The statistics.** Given the same skeleton data, our t-maps and FSL's are the same
+  (largest difference 0.000002). With a 0.03 FA drop written in, ours marks 59,788 voxels
+  significant and FSL 59,783, almost all of them the same voxels.
+- **Projecting FA onto the skeleton.** Given our registrations, FSL's projection and ours
+  agree where both have data (median correlation 0.90 per subject). FSL searches a little
+  further from the skeleton for the highest FA, so its values run slightly higher. Both find
+  the planted RQ8 effect in the same place: every voxel ours marks is within 3 mm of FSL's.
+  FSL marks more (3,654 voxels against ours), being a little more sensitive.
+- **What changed.** The check showed that ours was testing skeleton voxels that a subject's
+  scan doesn't reach, using 0 as if it were a measurement. Like FSL, it now tests only voxels
+  every subject covers, about 83% of the skeleton here. The numbers above are after that fix.
+- **Registration.** FSL's own nonlinear registration of these 2 mm FA maps lined up worse
+  than ours (correlation with the template 0.51 against 0.85), so the comparison above uses
+  our registrations for both.

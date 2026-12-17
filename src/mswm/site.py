@@ -43,16 +43,26 @@ def about_text(index: dict, shown: list[str]) -> str:
             f"the results use all {total}.")
 
 
-TBSS_NOTE = ("Why the maps are empty: no part of the white matter came out significant in any of them. "
-             "The lesions written into this synthetic data do lower FA where they are, but each subject's "
-             "diffusion scan comes from a different healthy person, and FA differs more from person to person "
-             "than those lesions change it. With 20 to 26 subjects per test, that difference is too small to "
-             "show. When a stronger effect is written in, the same test finds it across 43% of the skeleton.")
+POWER_WORDS = ("The lesions written into this synthetic data do lower FA where they are, but each subject's "
+               "diffusion scan comes from a different healthy person, and FA differs more from person to person "
+               "than those lesions change it. With 20 to 26 subjects per test, most of that difference is too "
+               "small to show. When a stronger effect is written in, the same test finds it across 38% of the "
+               "skeleton.")
 
 
-def _no_tbss_voxels(summary: dict) -> bool:
+def tbss_note(summary: dict) -> str:
+    """Plain words under the voxelwise maps when some or all of them are empty. Empty when none are."""
     rows = [t for t in summary.get("tests", []) if t.get("test") == "tbss_tfce" and t.get("status") == "ok"]
-    return bool(rows) and all(not t.get("estimate") for t in rows)
+    found = [t for t in rows if t.get("estimate")]
+    if not rows or len(found) == len(rows):
+        return ""
+    if not found:
+        return "Why the maps are empty: no part of the white matter came out significant in any of them. " + POWER_WORDS
+    maps = {(t["exposure"], t["outcome"].split(",")[0]) for t in rows}
+    hits = [f"{t['exposure'].split(',')[0]}, {t['outcome'].removeprefix('skeleton ')}, has "
+            f"{int(t['estimate'])} significant voxels" for t in found]
+    return (f"Why most maps are empty: {len(maps) - len(found)} of the {len(maps)} maps show nothing. "
+            + "; ".join(hits) + ". " + POWER_WORDS)
 
 
 def _remove(path: Path) -> None:
@@ -104,12 +114,13 @@ def build(data_dir: Path, out: Path, subjects=DEFAULT_SUBJECTS, log=print) -> Pa
     if (data_dir / SUMMARY_FILE).is_file():
         summary = json.loads((data_dir / SUMMARY_FILE).read_text(encoding="utf-8"))
         summary["about"] = about
-        if _no_tbss_voxels(summary):
-            summary.setdefault("notes", {})["tbss"] = TBSS_NOTE
+        note = tbss_note(summary)
+        if note:
+            summary.setdefault("notes", {})["tbss"] = note
             meta_path = target / TEMPLATE_ID / "meta.json"
             if meta_path.is_file():
                 meta = json.loads(meta_path.read_text(encoding="utf-8"))
-                meta["note"] = TBSS_NOTE
+                meta["note"] = note
                 meta_path.write_text(json.dumps(meta, indent=1), encoding="utf-8")
         (target / SUMMARY_FILE).write_text(json.dumps(summary), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")

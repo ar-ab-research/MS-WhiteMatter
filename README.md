@@ -177,6 +177,8 @@ people, so the pipeline was checked in pieces:
   patients of the public Open MS dataset.
 - **Diffusion:** The diffusion measures were checked on healthy adults from OpenNeuro,
   against known FA and MD values.
+- **TBSS:** The voxelwise tests were checked against FSL's own `randomise` and TBSS
+  scripts, and give the same statistics.
 - **Everything together:** The whole pipeline was run on a **SYNTHETIC** cohort, made by
   pairing Open MS patients' FLAIR and T1 scans with other people's diffusion scans,
   copying the lesions into the diffusion data, and adding made-up clinical and FC tables
