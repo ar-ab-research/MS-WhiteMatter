@@ -39,8 +39,10 @@ If the machine has an NVIDIA GPU, install the GPU version of PyTorch first (befo
 `pip install -e .`), or you'll get the CPU-only version:
 
 ```bash
-python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+python -m pip install "torch<2.16" --index-url https://download.pytorch.org/whl/cu128
 ```
+
+Keep it below 2.16. The lesion segmentation doesn't run on 2.16 yet.
 
 ### GPU or CPU
 
