@@ -11,8 +11,11 @@ results were computed on synthetic data. Patient data cannot pass that check.
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import stat
 import subprocess
+import sys
 from pathlib import Path
 
 from mswm.errors import PipelineError
@@ -52,6 +55,18 @@ def _no_tbss_voxels(summary: dict) -> bool:
     return bool(rows) and all(not t.get("estimate") for t in rows)
 
 
+def _remove(path: Path) -> None:
+    """Delete a folder, including git's read-only object files, which Windows will not delete as they are."""
+    def retry(func, target, _exc):
+        os.chmod(target, stat.S_IWRITE)
+        func(target)
+    if Path(path).exists():
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=retry)
+        else:
+            shutil.rmtree(path, onerror=retry)
+
+
 def check(data_dir: Path, subjects: list[str]) -> None:
     """Refuse anything that is not synthetic."""
     problems = []
@@ -74,8 +89,7 @@ def build(data_dir: Path, out: Path, subjects=DEFAULT_SUBJECTS, log=print) -> Pa
     data_dir, out = Path(data_dir), Path(out)
     subjects = list(subjects)
     check(data_dir, subjects)
-    if out.exists():
-        shutil.rmtree(out)
+    _remove(out)
     shutil.copytree(VIEWER_DIR, out, ignore=shutil.ignore_patterns("tests", "*.md"))
     target = out / "data"
     for sid in subjects + [TEMPLATE_ID]:
@@ -118,10 +132,10 @@ def push(site_dir: Path, remote: str, branch: str = "gh-pages", log=print) -> No
     found = subprocess.run(["git", "-C", str(site_dir.resolve().parent), "remote", "get-url", remote],
                            capture_output=True, text=True)
     url = found.stdout.strip() if found.returncode == 0 else remote
-    shutil.rmtree(site_dir / ".git", ignore_errors=True)
+    _remove(site_dir / ".git")
     git("init", "-q", "-b", branch)
     git("add", "-A")
     git("commit", "-q", "-m", "rebuild the viewer site")
     git("push", "-q", "--force", url, f"{branch}:{branch}")
-    shutil.rmtree(site_dir / ".git", ignore_errors=True)
+    _remove(site_dir / ".git")
     log(f"site      pushed to {branch}")
