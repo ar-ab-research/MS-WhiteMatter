@@ -25,7 +25,7 @@ from mswm.viewer_export import INDEX_FILE, SUMMARY_FILE, TEMPLATE_ID
 # a spread of subjects' scans is shown, from the heaviest lesion load to almost none, plus one
 # of each comparison cohort. the group results always cover the whole synthetic cohort
 DEFAULT_SUBJECTS = ("syn-ms19", "syn-ms06", "syn-ms13", "syn-ms10", "syn-ms08", "syn-ms03",
-                    "syn-ioab04", "syn-hc05")
+                    "syn-ioab01", "syn-hc05")
 COHORT_WORDS = {"msbladder": "MSBladder", "ioab": "iOAB", "healthy": "healthy"}
 
 
