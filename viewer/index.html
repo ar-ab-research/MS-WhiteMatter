@@ -1,223 +1,118 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <title>MS lesion viewer</title>
-    <meta name="description" content="T1-weighted brain MRI with multiple sclerosis lesions found by MindGlide, in three linked slice views." />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <a class="skip" href="#stage">Skip to the images</a>
-    <div class="app is-starting" id="app">
-      <!-- left: what is drawn, and how -->
-      <aside class="panel panel--controls" id="controls" aria-label="Display controls">
-        <header class="brand">
-          <h1>MS lesion viewer</h1>
-          <p>T1-weighted MRI and the lesions MindGlide finds on it.</p>
-        </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e2124">
+  <title>MS WhiteMatter</title>
+  <meta name="description" content="Scans, lesion and tract measurements, and results for the MS WhiteMatter study.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
 
-        <label class="field" for="scan">
-          <span class="field__name">Scan</span>
-          <select id="scan"></select>
-        </label>
-
-        <section class="group" aria-labelledby="overlays-title">
-          <h2 id="overlays-title">Overlays</h2>
-          <label class="check">
-            <input type="checkbox" id="show-lesion" checked />
-            <span class="swatch swatch--lesion" aria-hidden="true"></span>
-            <span class="check__text">Lesions <small>MindGlide, T1 only</small></span>
-          </label>
-          <label class="check" id="reference-row" hidden>
-            <input type="checkbox" id="show-reference" />
-            <span class="swatch swatch--reference" aria-hidden="true"></span>
-            <span class="check__text">Expert consensus <small>outline</small></span>
-          </label>
-          <label class="check" id="tracts-row" hidden>
-            <input type="checkbox" id="show-tracts" />
-            <span class="swatch swatch--tracts" aria-hidden="true"></span>
-            <span class="check__text" id="tracts-name">Tracts</span>
-          </label>
-          <label class="check">
-            <input type="checkbox" id="show-cross" checked />
-            <span class="swatch swatch--cross" aria-hidden="true"></span>
-            <span class="check__text">Crosshair</span>
-          </label>
-        </section>
-
-        <section class="group" aria-labelledby="lesion-style-title">
-          <h2 id="lesion-style-title">Lesion drawing</h2>
-          <div class="seg" role="radiogroup" aria-labelledby="lesion-style-title">
-            <label><input type="radio" name="style" value="fill" checked /><span>Fill</span></label>
-            <label><input type="radio" name="style" value="outline" /><span>Outline</span></label>
-          </div>
-          <label class="field" for="opacity">
-            <span class="field__name">Opacity <output id="opacity-out" for="opacity">60%</output></span>
-            <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.6" />
-          </label>
-        </section>
-
-        <section class="group" aria-labelledby="image-title">
-          <h2 id="image-title">Image</h2>
-          <label class="field" for="level">
-            <span class="field__name">Brightness <output id="level-out" for="level">50</output></span>
-            <input type="range" id="level" min="0" max="1" step="0.01" value="0.5" />
-          </label>
-          <label class="field" for="width">
-            <span class="field__name">Contrast <output id="width-out" for="width">50</output></span>
-            <input type="range" id="width" min="0" max="1" step="0.01" value="0.5" />
-          </label>
-          <button type="button" class="link" id="reset-image">Reset image</button>
-        </section>
-
-        <footer class="foot">
-          <details>
-            <summary>Mouse and keyboard</summary>
-            <ul>
-              <li>Click or drag in a view to move all three.</li>
-              <li>Scroll, or <kbd>↑</kbd> <kbd>↓</kbd>, steps through slices. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> step ten.</li>
-              <li><kbd>Shift</kbd> and an arrow key moves the crosshair within the slice.</li>
-              <li><kbd>[</kbd> and <kbd>]</kbd> go to the previous and next lesion.</li>
-              <li><kbd>L</kbd> shows or hides lesions. <kbd>O</kbd> switches fill and outline.</li>
-            </ul>
-          </details>
-          <p id="attribution"></p>
-          <p>Research use only. Not a medical device, and not for diagnosis.</p>
-        </footer>
-      </aside>
-
-      <!-- centre: the images -->
-      <main class="stage" id="stage" tabindex="-1">
-        <canvas id="gl" aria-hidden="true"></canvas>
-
-        <button type="button" class="edge edge--left" id="toggle-controls" aria-controls="controls" aria-expanded="true">
-          <span class="edge__chev" aria-hidden="true"></span>
-          <span class="sr-only">Display controls</span>
-        </button>
-        <button type="button" class="edge edge--right" id="toggle-readout" aria-controls="readout-panel" aria-expanded="true">
-          <span class="edge__chev" aria-hidden="true"></span>
-          <span class="sr-only">Scan measurements</span>
-        </button>
-
-        <div class="pill pill--mode seg" role="radiogroup" aria-label="What to show">
-          <label><input type="radio" name="mode" value="scans" checked /><span>Scans</span></label>
-          <label><input type="radio" name="mode" value="results" /><span>Group results</span></label>
-        </div>
-
-        <div class="pill pill--views seg" role="radiogroup" aria-label="Which views to show">
-          <label><input type="radio" name="layout" value="all" checked /><span>All planes</span></label>
-          <label><input type="radio" name="layout" value="axial" /><span>Axial</span></label>
-          <label><input type="radio" name="layout" value="coronal" /><span>Coronal</span></label>
-          <label><input type="radio" name="layout" value="sagittal" /><span>Sagittal</span></label>
-        </div>
-
-        <div class="panes" id="panes" data-layout="all">
-          <section class="pane" data-view="axial" tabindex="0" aria-label="Axial view">
-            <header class="pane__tag"><h2>Axial</h2><span class="pane__slice"></span></header>
-            <div class="pane__marks" aria-hidden="true">
-              <span class="mark mark--left"></span><span class="mark mark--right"></span>
-              <span class="mark mark--top"></span><span class="mark mark--bottom"></span>
-              <span class="cross cross--h"></span><span class="cross cross--v"></span>
-            </div>
-          </section>
-          <section class="pane" data-view="coronal" tabindex="0" aria-label="Coronal view">
-            <header class="pane__tag"><h2>Coronal</h2><span class="pane__slice"></span></header>
-            <div class="pane__marks" aria-hidden="true">
-              <span class="mark mark--left"></span><span class="mark mark--right"></span>
-              <span class="mark mark--top"></span><span class="mark mark--bottom"></span>
-              <span class="cross cross--h"></span><span class="cross cross--v"></span>
-            </div>
-          </section>
-          <section class="pane" data-view="sagittal" tabindex="0" aria-label="Sagittal view">
-            <header class="pane__tag"><h2>Sagittal</h2><span class="pane__slice"></span></header>
-            <div class="pane__marks" aria-hidden="true">
-              <span class="mark mark--left"></span><span class="mark mark--right"></span>
-              <span class="mark mark--top"></span><span class="mark mark--bottom"></span>
-              <span class="cross cross--h"></span><span class="cross cross--v"></span>
-            </div>
-          </section>
-        </div>
-
-        <!-- the slice scrubber. its track is the lesion profile: how much lesion each slice holds -->
-        <div class="pill pill--scrub" id="scrub">
-          <button type="button" id="slice-back" aria-label="Previous slice">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
-          </button>
-          <span class="scrub__end" id="scrub-low" aria-hidden="true"></span>
-          <div class="scrub__track" id="profile" role="slider" tabindex="0" aria-orientation="horizontal"
-               aria-label="Slice, drawn over the amount of lesion in each slice">
-            <canvas aria-hidden="true"></canvas>
-          </div>
-          <span class="scrub__end" id="scrub-high" aria-hidden="true"></span>
-          <button type="button" id="slice-forward" aria-label="Next slice">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
-          </button>
-          <span class="scrub__where" id="scrub-where"></span>
-        </div>
-
-        <!-- every scan's measurements and the results for each question, as one page -->
-        <section class="report" id="report" aria-labelledby="report-title" hidden>
-          <div class="report__page">
-            <header class="report__head">
-              <div>
-                <h2 id="report-title">Group results</h2>
-                <p id="report-meta"></p>
-              </div>
-              <div class="report__actions">
-                <button type="button" class="btn" id="copy-scans">Copy the scan table</button>
-                <button type="button" class="btn" id="copy-summary">Copy the full summary</button>
-                <span class="copied" id="report-copied" role="status" aria-live="polite"></span>
-              </div>
-            </header>
-            <div id="report-body"></div>
-          </div>
-        </section>
-
-        <div class="notice" id="notice" role="status" hidden></div>
-      </main>
-
-      <!-- right: what was measured -->
-      <aside class="panel panel--readout" id="readout-panel" aria-label="Scan measurements">
-        <section class="hero" aria-labelledby="hero-title">
-          <h2 id="hero-title">Lesion volume</h2>
-          <p class="hero__value"><span id="hero-value">–</span><span class="hero__unit" id="hero-unit"></span></p>
-          <p class="hero__note" id="hero-note"></p>
-          <p class="hero__copy">
-            <button type="button" class="link" id="copy-scan">Copy this scan's measurements</button>
-            <span class="copied" id="scan-copied" role="status" aria-live="polite"></span>
-          </p>
-        </section>
-
-        <dl class="facts" id="facts"></dl>
-
-        <section class="group" aria-labelledby="tracts-title" id="tracts-group" hidden>
-          <h2 id="tracts-title">Lesion inside each tract</h2>
-          <ul class="meters" id="meters"></ul>
-        </section>
-
-        <section class="group" aria-labelledby="here-title">
-          <h2 id="here-title">At the crosshair</h2>
-          <dl class="facts facts--here" id="here"></dl>
-        </section>
-
-        <section class="group group--lesions" aria-labelledby="lesions-title">
-          <div class="group__row">
-            <h2 id="lesions-title">Lesions, largest first</h2>
-            <div class="stepper">
-              <button type="button" id="prev-lesion" aria-label="Previous lesion">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
-              </button>
-              <button type="button" id="next-lesion" aria-label="Next lesion">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
-              </button>
-            </div>
-          </div>
-          <ol class="lesions" id="lesions"></ol>
-        </section>
-      </aside>
+  <header class="bar">
+    <div class="brand-wrap">
+      <svg class="mark" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16.5" rx="10" ry="12" fill="none" stroke="#e6e8ea" stroke-width="2"/><path d="M11 9c3 4 3 10 0 15M21 9c-3 4-3 10 0 15" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="12" r="2.2" fill="#eb6263"/></svg>
+      <h1 class="brand" translate="no">MS WhiteMatter</h1>
     </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    <nav class="tabs" aria-label="Views">
+      <a href="#scans" id="tab-scans">Scans</a>
+      <a href="#results" id="tab-results">Results</a>
+    </nav>
+    <div class="stepper" id="picker">
+      <button type="button" class="step" id="subject-prev" aria-label="Previous subject">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <label class="picker"><span class="visually-hidden">Subject</span><select id="subject"></select></label>
+      <button type="button" class="step" id="subject-next" aria-label="Next subject">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="scans" id="scans-view" aria-label="Scans">
+      <aside class="rail layers" aria-label="Layers">
+        <fieldset id="background-set">
+          <legend>Background</legend>
+          <div class="segmented" id="background"></div>
+        </fieldset>
+
+        <fieldset id="window-set">
+          <legend>Brightness</legend>
+          <label class="slider"><span>Level</span>
+            <input type="range" id="level" min="0" max="1" step="0.005" value="0.5"></label>
+          <label class="slider"><span>Contrast</span>
+            <input type="range" id="width" min="0.05" max="1.5" step="0.005" value="1"></label>
+          <button type="button" class="quiet" id="window-reset">Reset brightness</button>
+        </fieldset>
+
+        <fieldset id="lesion-set">
+          <legend>Lesions</legend>
+          <label class="check"><input type="checkbox" id="show-lesion" checked>
+            <span class="swatch" data-layer="lesion"></span>Lesions</label>
+          <div class="nested" id="lesion-style">
+            <div class="segmented two filled" role="group" aria-label="Draw lesions as">
+              <button type="button" data-outline="false" aria-pressed="true">Filled</button>
+              <button type="button" data-outline="true" aria-pressed="false">Outline</button>
+            </div>
+            <label class="slider"><span>Opacity</span>
+              <input type="range" id="opacity" min="0.15" max="1" step="0.05" value="0.55"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="show-black-hole">
+            <span class="swatch" data-layer="black_hole"></span>T1 black holes</label>
+          <label class="check" id="reference-row" hidden><input type="checkbox" id="show-reference">
+            <span class="swatch line" data-layer="reference"></span><span id="reference-label">Reference mask</span></label>
+        </fieldset>
+
+        <fieldset id="tract-set">
+          <legend>Tracts</legend>
+          <div id="tract-list" class="tract-list"></div>
+          <div class="row">
+            <button type="button" class="quiet" id="tracts-all">Show all</button>
+            <button type="button" class="quiet" id="tracts-none">Hide all</button>
+          </div>
+        </fieldset>
+
+        <fieldset id="stat-set" hidden>
+          <legend>Voxelwise results</legend>
+          <label class="check"><input type="checkbox" id="show-skeleton" checked>
+            <span class="swatch" data-layer="skeleton"></span>Skeleton</label>
+          <label class="field"><span>Map</span><select id="stat"></select></label>
+          <div class="ramp" id="ramp" hidden>
+            <div><span class="bar pos"></span><span id="ramp-pos"></span></div>
+            <div><span class="bar neg"></span><span id="ramp-neg"></span></div>
+            <p class="hint">Coloured where p<sub>FWE</sub> &lt; <span id="ramp-alpha">0.05</span>; brighter is smaller p.</p>
+          </div>
+        </fieldset>
+
+        <p class="hint keys">Click a slice to move there. Scroll or use the arrow keys on a slice to step through it.</p>
+      </aside>
+
+      <div class="stage" id="stage" data-main="axial">
+        <canvas id="canvas" aria-hidden="true"></canvas>
+        <div class="pane" data-view="axial" tabindex="0" role="group" aria-label="Axial slice. Arrow keys step through it"></div>
+        <div class="pane" data-view="coronal" tabindex="0" role="group" aria-label="Coronal slice. Arrow keys step through it"></div>
+        <div class="pane" data-view="sagittal" tabindex="0" role="group" aria-label="Sagittal slice. Arrow keys step through it"></div>
+        <p class="stage-message" id="stage-message" hidden></p>
+      </div>
+
+      <aside class="rail numbers" id="numbers" aria-label="Measurements"></aside>
+      <div class="splitter" id="split-layers" data-side="left" aria-label="Width of the controls"></div>
+      <div class="splitter" id="split-numbers" data-side="right" aria-label="Width of the measurements"></div>
+    </section>
+
+    <section class="results" id="results-view" aria-label="Results" hidden>
+      <nav class="rq-nav" id="rq-nav" aria-label="Research questions"></nav>
+      <article class="report" id="report"></article>
+      <div class="splitter" id="split-nav" data-side="left" aria-label="Width of the question list"></div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
 </html>

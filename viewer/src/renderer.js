@@ -13,26 +13,38 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 precision highp float;
+precision highp int;
 precision highp sampler3D;
 
-uniform sampler3D uT1;
-uniform sampler3D uLesion;
-uniform sampler3D uReference;
-uniform sampler3D uTracts;
-uniform int uAxis;          // the volume axis this view looks along
+uniform sampler3D uBackground;
+uniform sampler3D uMasks;      // bit 1 lesion, bit 2 black hole, bit 4 reference mask
+uniform sampler3D uTracts;     // 0 outside, 1..6 one code per tested tract
+uniform sampler3D uSkeleton;
+uniform sampler3D uPos;        // -log10 p, scaled so 255 is uPWhite
+uniform sampler3D uNeg;
+uniform int uAxis;
 uniform bool uFlipH;
-uniform float uSlice;       // texture coordinate along that axis
-uniform vec3 uTexel;        // one voxel, in texture coordinates
+uniform float uSlice;
+uniform vec3 uTexel;
 uniform float uLow;
 uniform float uSpan;
-uniform float uOpacity;
-uniform bool uShowLesion;
-uniform bool uShowReference;
-uniform bool uShowTracts;
+uniform int uMaskBits;         // which mask bits to draw
 uniform bool uOutline;
+uniform float uOpacity;
+uniform int uTractBits;        // bit n-1 set: draw tract n
+uniform float uTractAlpha;
+uniform vec3 uTractColors[6];
 uniform vec3 uLesionColor;
+uniform vec3 uBlackHoleColor;
 uniform vec3 uReferenceColor;
-uniform vec3 uTractColors[2];
+uniform bool uShowSkeleton;
+uniform vec3 uSkeletonColor;
+uniform bool uShowStat;
+uniform float uStatFrom;       // the byte value of -log10(alpha), as 0..1
+uniform vec3 uPosLow;
+uniform vec3 uPosHigh;
+uniform vec3 uNegLow;
+uniform vec3 uNegHigh;
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -44,48 +56,63 @@ vec3 position(vec2 uv) {
   return vec3(uSlice, uv.x, uv.y);
 }
 
-// the two in-plane steps of one voxel
 void steps(out vec3 a, out vec3 b) {
   if (uAxis == 2) { a = vec3(uTexel.x, 0.0, 0.0); b = vec3(0.0, uTexel.y, 0.0); }
   else if (uAxis == 1) { a = vec3(uTexel.x, 0.0, 0.0); b = vec3(0.0, 0.0, uTexel.z); }
   else { a = vec3(0.0, uTexel.y, 0.0); b = vec3(0.0, 0.0, uTexel.z); }
 }
 
-bool inside(sampler3D mask, vec3 p) { return texture(mask, p).r > 0.0; }
+int byteAt(sampler3D s, vec3 p) { return int(texture(s, p).r * 255.0 + 0.5); }
+bool hasBit(vec3 p, int bit) { return (byteAt(uMasks, p) & bit) != 0; }
 
-// on the mask, with at least one in-plane neighbour off it
-bool onEdge(sampler3D mask, vec3 p) {
-  if (!inside(mask, p)) return false;
+// in the mask, with at least one in-plane neighbour outside it
+bool onEdge(vec3 p, int bit) {
+  if (!hasBit(p, bit)) return false;
   vec3 a; vec3 b;
   steps(a, b);
-  return !(inside(mask, p + a) && inside(mask, p - a) && inside(mask, p + b) && inside(mask, p - b));
+  return !(hasBit(p + a, bit) && hasBit(p - a, bit) && hasBit(p + b, bit) && hasBit(p - b, bit));
+}
+
+vec3 statColour(float v, vec3 low, vec3 high) {
+  return mix(low, high, clamp((v - uStatFrom) / max(1.0 - uStatFrom, 1e-3), 0.0, 1.0));
 }
 
 void main() {
   vec3 p = position(vUv);
-  float grey = clamp((texture(uT1, p).r - uLow) / uSpan, 0.0, 1.0);
+  float grey = clamp((texture(uBackground, p).r - uLow) / uSpan, 0.0, 1.0);
   vec3 colour = vec3(grey);
 
-  if (uShowTracts) {
-    int code = int(texture(uTracts, p).r * 255.0 + 0.5);
-    if (code == 1) colour = mix(colour, uTractColors[0], 0.38);
-    if (code == 2) colour = mix(colour, uTractColors[1], 0.38);
+  if (uTractBits != 0) {
+    int code = byteAt(uTracts, p);
+    if (code > 0 && code <= 6 && ((uTractBits >> (code - 1)) & 1) == 1) {
+      colour = mix(colour, uTractColors[code - 1], uTractAlpha);
+    }
   }
-  if (uShowLesion) {
+  if (uShowSkeleton && texture(uSkeleton, p).r > 0.0) colour = mix(colour, uSkeletonColor, 0.85);
+  if (uShowStat) {
+    float pos = texture(uPos, p).r;
+    float neg = texture(uNeg, p).r;
+    if (pos >= uStatFrom && pos > 0.0) colour = statColour(pos, uPosLow, uPosHigh);
+    else if (neg >= uStatFrom && neg > 0.0) colour = statColour(neg, uNegLow, uNegHigh);
+  }
+  if ((uMaskBits & 1) != 0) {
     if (uOutline) {
-      if (onEdge(uLesion, p)) colour = mix(colour, uLesionColor, max(uOpacity, 0.75));
-    } else if (inside(uLesion, p)) {
+      if (onEdge(p, 1)) colour = mix(colour, uLesionColor, max(uOpacity, 0.8));
+    } else if (hasBit(p, 1)) {
       colour = mix(colour, uLesionColor, uOpacity);
     }
   }
-  // the reference mask is always a line, so it can be read on top of a filled prediction
-  if (uShowReference && onEdge(uReference, p)) colour = uReferenceColor;
+  if ((uMaskBits & 2) != 0 && hasBit(p, 2)) colour = mix(colour, uBlackHoleColor, max(uOpacity, 0.7));
+  // the expert mask is always a line, so it reads on top of a filled prediction
+  if ((uMaskBits & 4) != 0 && onEdge(p, 4)) colour = uReferenceColor;
 
   fragColor = vec4(colour, 1.0);
 }`;
 
+const colour = (hex) => new THREE.Color(hex);
+
 export class SliceRenderer {
-  constructor(canvas, colours) {
+  constructor(canvas, palette) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
     this.renderer.setClearColor(0x000000, 1);
@@ -93,49 +120,46 @@ export class SliceRenderer {
     this.empty = emptyTexture();
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.scene = new THREE.Scene();
+    const e = this.empty;
     this.material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
       depthTest: false,
       uniforms: {
-        uT1: { value: this.empty },
-        uLesion: { value: this.empty },
-        uReference: { value: this.empty },
-        uTracts: { value: this.empty },
-        uAxis: { value: 2 },
-        uFlipH: { value: true },
-        uSlice: { value: 0.5 },
+        uBackground: { value: e }, uMasks: { value: e }, uTracts: { value: e },
+        uSkeleton: { value: e }, uPos: { value: e }, uNeg: { value: e },
+        uAxis: { value: 2 }, uFlipH: { value: true }, uSlice: { value: 0.5 },
         uTexel: { value: new THREE.Vector3(1, 1, 1) },
-        uLow: { value: 0 },
-        uSpan: { value: 1 },
-        uOpacity: { value: 0.6 },
-        uShowLesion: { value: true },
-        uShowReference: { value: false },
-        uShowTracts: { value: false },
-        uOutline: { value: false },
-        uLesionColor: { value: new THREE.Color(colours.lesion) },
-        uReferenceColor: { value: new THREE.Color(colours.reference) },
-        uTractColors: { value: colours.tracts.map((c) => new THREE.Color(c)) },
+        uLow: { value: 0 }, uSpan: { value: 1 },
+        uMaskBits: { value: 0 }, uOutline: { value: false }, uOpacity: { value: 0.55 },
+        uTractBits: { value: 0 }, uTractAlpha: { value: 0.45 },
+        uTractColors: { value: palette.tracts.map(colour) },
+        uLesionColor: { value: colour(palette.lesion) },
+        uBlackHoleColor: { value: colour(palette.blackHole) },
+        uReferenceColor: { value: colour(palette.reference) },
+        uShowSkeleton: { value: false }, uSkeletonColor: { value: colour(palette.skeleton) },
+        uShowStat: { value: false }, uStatFrom: { value: 0.3 },
+        uPosLow: { value: colour(palette.posLow) }, uPosHigh: { value: colour(palette.posHigh) },
+        uNegLow: { value: colour(palette.negLow) }, uNegHigh: { value: colour(palette.negHigh) },
       },
     });
     this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material));
     this.dims = [1, 1, 1];
+    this.volume = null;
   }
 
-  setSubject(subject) {
+  setVolume(volume) {
+    this.volume = volume;
+    this.dims = volume.meta.dims;
+    const t = volume.textures;
     const u = this.material.uniforms;
-    const t = subject.textures;
-    this.dims = subject.meta.dims;
-    u.uT1.value = t.t1;
-    u.uLesion.value = t.lesion ?? this.empty;
-    u.uReference.value = t.reference ?? this.empty;
+    u.uMasks.value = t.masks ?? this.empty;
     u.uTracts.value = t.tracts ?? this.empty;
+    u.uSkeleton.value = t.skeleton ?? this.empty;
     u.uTexel.value.set(1 / this.dims[0], 1 / this.dims[1], 1 / this.dims[2]);
   }
 
-  // where each pane's slice is drawn, in css pixels relative to the pane. the dom
-  // overlays (crosshair, pointer maths) use the same rectangles
   sliceRect(viewName, pane) {
     const view = VIEWS[viewName];
     return fitRect(pane.clientWidth, pane.clientHeight, this.dims[view.h], this.dims[view.v]);
@@ -143,6 +167,7 @@ export class SliceRenderer {
 
   draw(panes, state) {
     const { renderer, canvas } = this;
+    if (!this.volume) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
@@ -152,14 +177,23 @@ export class SliceRenderer {
     renderer.setScissorTest(true);
 
     const u = this.material.uniforms;
+    const t = this.volume.textures;
+    u.uBackground.value = t[state.background] ?? this.empty;
     const range = windowRange(state.level, state.width);
     u.uLow.value = range.low;
     u.uSpan.value = range.span;
-    u.uOpacity.value = state.opacity;
-    u.uShowLesion.value = state.showLesion;
-    u.uShowReference.value = state.showReference;
-    u.uShowTracts.value = state.showTracts;
+    u.uMaskBits.value = t.masks ? state.maskBits : 0;
     u.uOutline.value = state.outline;
+    u.uOpacity.value = state.opacity;
+    u.uTractBits.value = t.tracts ? state.tractBits : 0;
+    u.uShowSkeleton.value = Boolean(t.skeleton) && state.showSkeleton;
+    const stat = state.stat && t[`${state.stat}_pos`];
+    u.uShowStat.value = Boolean(stat);
+    if (stat) {
+      u.uPos.value = t[`${state.stat}_pos`];
+      u.uNeg.value = t[`${state.stat}_neg`] ?? this.empty;
+      u.uStatFrom.value = state.statFrom;
+    }
 
     const frame = canvas.getBoundingClientRect();
     for (const [viewName, pane] of Object.entries(panes)) {

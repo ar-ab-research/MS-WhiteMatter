@@ -1,7 +1,9 @@
-// loads one subject's volumes and turns them into 3d textures
+// loads the exported volumes and turns them into 3d textures
 import * as THREE from "three";
 
 const DATA = "./data";
+// intensity images are sampled smoothly. labels and masks must not be blended
+const SMOOTH = new Set(["flair", "t1", "fa", "md"]);
 
 async function fetchOk(url) {
   const response = await fetch(url);
@@ -9,10 +11,14 @@ async function fetchOk(url) {
   return response;
 }
 
-// the list of scans, with each scan's measurements
 export async function loadIndex() {
   const index = await (await fetchOk(`${DATA}/index.json`)).json();
-  return { subjects: index.subjects ?? [], measurements: index.measurements ?? [] };
+  return {
+    subjects: index.subjects ?? [],
+    measurements: index.measurements ?? [],
+    template: Boolean(index.template),
+    about: index.about ?? "",
+  };
 }
 
 // the group summary, or null when the pipeline has not written one
@@ -46,7 +52,7 @@ function texture(bytes, dims, smooth) {
   return tex;
 }
 
-export async function loadSubject(id) {
+export async function loadVolume(id) {
   const base = `${DATA}/${encodeURIComponent(id)}`;
   const meta = await (await fetchOk(`${base}/meta.json`)).json();
   const expected = meta.dims[0] * meta.dims[1] * meta.dims[2];
@@ -59,14 +65,14 @@ export async function loadSubject(id) {
       throw new Error(`${id}: the ${name} volume has ${loaded[i].length} voxels, expected ${expected}`);
     }
     bytes[name] = loaded[i];
-    textures[name] = texture(loaded[i], meta.dims, name === "t1");
+    textures[name] = texture(loaded[i], meta.dims, SMOOTH.has(name));
   });
   return { meta, bytes, textures };
 }
 
-export function disposeSubject(subject) {
-  if (!subject) return;
-  Object.values(subject.textures).forEach((tex) => tex.dispose());
+export function disposeVolume(volume) {
+  if (!volume) return;
+  Object.values(volume.textures).forEach((tex) => tex.dispose());
 }
 
 // a 1x1x1 stand-in, so the shader always has something bound for a missing layer
