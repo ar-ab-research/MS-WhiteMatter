@@ -297,6 +297,11 @@ def permutation_tfce(y: np.ndarray, effect: np.ndarray, nuisance: np.ndarray | N
     added back to its fit. The first permutation is the data as observed.
     """
     n = y.shape[0]
+    # where a subject's scan does not reach a skeleton voxel, its value is 0, not a measurement.
+    # as in FSL, only voxels every subject covers are tested. the rest are held at a constant,
+    # so they get t = 0 and p = 1 and cannot join a cluster
+    covered = (y > 0).all(axis=0)
+    y = np.where(covered, y, 0.0)
     z = np.ones((n, 1)) if nuisance is None else np.column_stack([np.ones(n), nuisance])
     x = np.column_stack([effect, z])
     c = np.zeros(x.shape[1])
@@ -316,7 +321,7 @@ def permutation_tfce(y: np.ndarray, effect: np.ndarray, nuisance: np.ndarray | N
         maxima[-1][k] = tfce(-t, skel.nbr_ptr, skel.nbr_idx, h_power, e_power).max()
         if k % 1000 == 0:
             log(f"          {k} of {n_perm} permutations")
-    out = {"t": observed}
+    out = {"t": observed, "covered": covered}
     for sign, name in ((+1, "pos"), (-1, "neg")):
         exceed = (maxima[sign][None, :] >= obs_tfce[sign][:, None] - 1e-9)
         out[f"tfce_{name}"] = obs_tfce[sign]
@@ -332,6 +337,7 @@ def summarise_map(result: dict, alpha: float) -> dict:
         out[f"voxels_p_below_alpha_{name}"] = int((p < alpha).sum())
         out[f"min_p_fwe_{name}"] = float(p.min()) if len(p) else np.nan
     out["skeleton_voxels"] = int(len(result["t"]))
+    out["tested_voxels"] = int(result["covered"].sum()) if "covered" in result else out["skeleton_voxels"]
     return out
 
 

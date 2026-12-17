@@ -77,6 +77,22 @@ def test_permutation_finds_a_planted_effect_and_not_a_null():
     assert res["p_fwe_neg"].min() > 0.05
 
 
+
+def test_voxels_a_subject_does_not_cover_are_not_tested():
+    rng = np.random.default_rng(2)
+    skel = toy_skeleton(30)
+    n = 24
+    group = np.repeat([0.0, 1.0], n // 2)
+    y = rng.normal(0.45, 0.02, (n, 30))
+    # a strong difference at voxels 0 to 4, but one subject's scan does not reach voxels 0 to 2
+    y[:, 0:5] += 0.05 * group[:, None]
+    y[3, 0:3] = 0.0
+    res = tbss.permutation_tfce(y, group, None, skel, n_perm=200, seed=1, log=lambda m: None)
+    assert not res["covered"][0:3].any() and res["covered"][3:].all()
+    assert (res["t"][0:3] == 0).all() and (res["p_fwe_pos"][0:3] == 1).all()
+    assert res["p_fwe_pos"][3:5].max() < 0.05
+    assert tbss.summarise_map(res, 0.05)["tested_voxels"] == 27
+
 def test_a_nuisance_variable_is_adjusted_for():
     # y depends on age only, and age differs by group: without age the group looks real
     rng = np.random.default_rng(2)
