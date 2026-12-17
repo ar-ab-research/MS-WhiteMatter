@@ -1,0 +1,521 @@
+/* Two rooms. The scans sit in a dark, neutral reading room, the way a radiology
+   workstation shows them, so the greys of the image are the brightest thing on screen.
+   The results read like a printed report on white. Colour in either room only ever
+   means data: a lesion, a tract, a map. The controls themselves stay grey. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* reading room */
+  --room: #1e2124;
+  --room-raised: #272b2f;
+  --room-line: #383d42;
+  --room-ink: #e6e8ea;
+  --room-ink-2: #a8aeb3;
+  --room-focus: #f4f6f7;
+
+  /* report */
+  --paper: #ffffff;
+  --paper-2: #f2f4f5;
+  --paper-line: #d5dade;
+  --ink: #1b1f23;
+  --ink-2: #555e67;
+  --ink-3: #8a939b;
+
+  /* data. the tract hues are the six validated categorical slots, dark-surface steps */
+  --tract-1: #338ced;
+  --tract-2: #e76624;
+  --tract-3: #00a888;
+  --tract-4: #d28e05;
+  --tract-5: #e24d8b;
+  --tract-6: #0aac23;
+  --lesion: #eb6263;
+  --black-hole: #9887ef;
+  --reference: #ffe600;   /* the expert outline: yellow, so it reads against both the greys and the red */
+  --skeleton: #2f9e57;
+  --pos-low: #b3261e;
+  --pos-high: #ffd84d;
+  --neg-low: #1d4fb8;
+  --neg-high: #8fe3ff;
+  --synthetic: #f2c14e;
+
+  --mark-gap: 6px;        /* how far the line that marks a choice sits below its text */
+  --r-small: 4px;
+  --r-control: 6px;
+  --step: 8px;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  background: var(--room);
+  color: var(--room-ink);
+  font: 400 14px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+button, a, input, select, label { touch-action: manipulation; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--room-focus); outline-offset: 2px; }
+
+.skip {
+  position: absolute; left: var(--step); top: -48px; z-index: 50;
+  padding: 6px 12px; background: var(--room-focus); color: var(--room); border-radius: var(--r-control);
+}
+.skip:focus { top: var(--step); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* one way of showing what is chosen, everywhere: the text at full strength with a line a
+   little below it, nothing filled in. the tabs, the toggles and the question list all use it */
+
+/* the synthetic stamp, at the top of the measurements and of every results page */
+.synthetic {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  background: var(--synthetic);
+  color: #1b1f23;
+  border-radius: var(--r-control);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.numbers .synthetic { position: sticky; top: -12px; z-index: 2; margin-top: -2px; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.6); }
+.report .synthetic { color: #1b1f23; font-size: 14px; margin: 0 0 22px; max-width: 1240px; }
+.synthetic strong { font-weight: 750; letter-spacing: 0.02em; }
+/* a plain-words explanation that a published demo adds, in the same yellow */
+.callout {
+  margin: 12px 0 0; padding: 8px 12px; background: var(--synthetic); color: #1b1f23;
+  border-radius: var(--r-control); font-size: 13px; line-height: 1.45;
+}
+.report .callout { font-size: 14px; max-width: 1240px; }
+
+/* top bar */
+.bar {
+  display: flex; align-items: center; gap: 32px;
+  padding: 0 20px;
+  min-height: 58px;
+  border-bottom: 1px solid var(--room-line);
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; }
+.mark { flex: none; }
+.brand { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.tabs { display: flex; gap: 24px; }
+.tabs a {
+  padding: 6px 2px; color: var(--room-ink-2); text-decoration: none; font-size: 15px; font-weight: 500;
+}
+.tabs a:hover { color: var(--room-ink); }
+.tabs a[aria-current="page"] {
+  color: var(--room-ink); font-weight: 600;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: var(--mark-gap);
+}
+.stepper { display: flex; align-items: center; gap: 4px; }
+.step {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--room-line); border-radius: var(--r-control);
+  background: transparent; color: var(--room-ink-2); cursor: pointer;
+}
+.step:hover { color: var(--room-ink); border-color: var(--room-ink-2); }
+.step svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.picker { display: flex; }
+.picker select, .field select {
+  min-height: 32px; padding: 4px 28px 4px 10px; max-width: 280px;
+  background: var(--room-raised); border: 1px solid var(--room-line); border-radius: var(--r-control);
+  color: var(--room-ink); cursor: pointer;
+}
+.status { margin: 0 0 0 auto; color: var(--room-ink-2); font-size: 13px; }
+.status.error { color: #ff9b9b; }
+
+main { min-height: 0; outline: none; }
+
+/* ---------- scans ---------- */
+
+.scans {
+  --left: 252px;
+  --right: 316px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  height: 100%;
+  min-height: 0;
+}
+.rail { overflow-y: auto; padding: 12px 16px 24px; min-height: 0; }
+.layers { border-right: 1px solid var(--room-line); }
+.numbers { border-left: 1px solid var(--room-line); }
+
+fieldset { margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-size: 16px; font-weight: 700; letter-spacing: -0.005em; color: var(--room-ink); }
+.hint { margin: 6px 0 0; font-size: 13px; color: var(--room-ink-2); }
+.keys { margin-top: 8px; }
+
+.segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.segmented button {
+  min-height: 32px; padding: 0 2px; border: 0; background: transparent;
+  color: var(--room-ink-2); cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.segmented button:hover:not(:disabled) { color: var(--room-ink); }
+.segmented button[aria-pressed="true"] {
+  color: var(--room-ink); font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: var(--mark-gap);
+}
+.segmented button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* the lesion fill toggle keeps filled buttons: two states of one layer, side by side */
+.segmented.filled { gap: 2px; padding: 2px; background: var(--room-raised); border-radius: var(--r-control); }
+.segmented.filled button { min-height: 28px; border-radius: var(--r-small); font-size: 13px; font-weight: 600; }
+.segmented.filled button[aria-pressed="true"] { background: var(--room-ink); color: var(--room); text-decoration: none; }
+.segmented.two { grid-template-columns: 1fr 1fr; }
+
+/* settings that belong to the layer above them sit indented under it */
+.nested {
+  display: grid; gap: 6px;
+  margin: 2px 0 8px 7px; padding: 4px 0 4px 16px;
+  border-left: 1px solid var(--room-line);
+  transition: opacity 120ms ease-out;
+}
+.nested .slider { grid-template-columns: 56px 1fr; min-height: 26px; }
+.nested.off { opacity: 0.4; }
+
+.check { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--room-ink); cursor: pointer; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; background: var(--c, #888); }
+.swatch.line { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.swatch[data-layer="lesion"] { --c: var(--lesion); }
+.swatch[data-layer="black_hole"] { --c: var(--black-hole); }
+.swatch[data-layer="reference"] { --c: var(--reference); }
+.swatch[data-layer="skeleton"] { --c: var(--skeleton); }
+
+.slider { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; min-height: 30px;
+  font-size: 13px; color: var(--room-ink-2); }
+.slider input { width: 100%; accent-color: var(--room-ink); }
+.field { display: grid; gap: 4px; font-size: 13px; color: var(--room-ink-2); margin-top: 6px; }
+.field select { max-width: none; width: 100%; }
+
+button.quiet {
+  min-height: 28px; padding: 2px 0; border: 0; background: transparent;
+  color: var(--room-ink-2); cursor: pointer; font-size: 13.5px;
+}
+button.quiet:hover { color: var(--room-ink); text-decoration: underline; text-underline-offset: 4px; }
+.row { display: flex; gap: 18px; margin-top: 4px; }
+
+.tract-list { display: grid; gap: 0; }
+.tract-row { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.tract-row .go {
+  border: 0; background: none; color: var(--room-ink-2); cursor: pointer; padding: 4px 0 4px 6px;
+  font-size: 13px; text-decoration: underline; text-decoration-color: var(--room-line); text-underline-offset: 4px;
+}
+.tract-row .go:hover { color: var(--room-ink); }
+
+.ramp > div { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--room-ink-2); margin-top: 6px; }
+.ramp .bar { width: 64px; height: 10px; border-radius: 2px; flex: none; }
+.ramp .bar.pos { background: linear-gradient(90deg, var(--pos-low), var(--pos-high)); }
+.ramp .bar.neg { background: linear-gradient(90deg, var(--neg-low), var(--neg-high)); }
+
+/* the stage: one large view and two small ones, any of which can be made the large one */
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-flow: dense;
+  min-height: 0;
+  background: #000;
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pane {
+  position: relative;
+  grid-column: 2;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--room-line);
+  cursor: crosshair;
+  outline: none;
+  touch-action: none;
+  container-type: size;
+}
+/* a small pane keeps only what places the slice: its name and number, and what is under the cross */
+@container (max-width: 340px) {
+  .corner.tr, .corner.bl { display: none; }
+}
+.stage[data-main="axial"] .pane[data-view="axial"],
+.stage[data-main="coronal"] .pane[data-view="coronal"],
+.stage[data-main="sagittal"] .pane[data-view="sagittal"] { grid-column: 1; grid-row: 1 / 3; }
+.pane:focus-visible { box-shadow: inset 0 0 0 2px var(--room-focus); }
+
+/* the annotations a radiologist expects in the corners of a slice */
+.corner {
+  position: absolute; z-index: 2; margin: 0;
+  font-size: 13px; line-height: 1.35; color: var(--room-ink);
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+  pointer-events: none; white-space: nowrap;
+}
+.corner.tl { top: 8px; left: 10px; }
+.corner.tr { top: 8px; right: 10px; text-align: right; }
+.corner.bl { bottom: 40px; left: 10px; color: var(--room-ink-2); }
+.corner.br { bottom: 40px; right: 10px; text-align: right; }
+.corner b { font-weight: 700; }
+.letter {
+  position: absolute; z-index: 2; font-size: 13px; font-weight: 700; color: var(--room-ink-2);
+  text-shadow: 0 0 3px #000; pointer-events: none;
+}
+.letter.left { left: 10px; top: 50%; transform: translateY(-50%); }
+.letter.right { right: 10px; top: 50%; transform: translateY(-50%); }
+.letter.top { top: 8px; left: 50%; transform: translateX(-50%); }
+.letter.bottom { bottom: 40px; left: 50%; transform: translateX(-50%); }
+.cross { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.cross line { stroke: rgba(255, 255, 255, 0.38); stroke-width: 1; stroke-dasharray: 3 4; }
+.enlarge {
+  position: absolute; z-index: 3; top: 30px; right: 8px;
+  min-height: 26px; padding: 2px 8px; border: 1px solid var(--room-line); border-radius: var(--r-small);
+  background: rgba(30, 33, 36, 0.82); color: var(--room-ink-2); font-size: 12.5px; cursor: pointer;
+}
+.enlarge:hover { color: var(--room-ink); }
+.stage[data-main="axial"] .pane[data-view="axial"] .enlarge,
+.stage[data-main="coronal"] .pane[data-view="coronal"] .enlarge,
+.stage[data-main="sagittal"] .pane[data-view="sagittal"] .enlarge { display: none; }
+
+/* the slice scrubber, with the lesion profile drawn above its track */
+.scrub {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
+  height: 34px; padding: 4px 10px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+}
+.scrub canvas { position: static; display: block; width: 100%; height: 8px; }
+.scrub input { display: block; width: 100%; margin: 2px 0 0; accent-color: var(--room-ink); cursor: pointer; }
+
+.stage-message {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-content: center;
+  margin: 0; padding: 24px; text-align: center; color: var(--room-ink-2); background: var(--room);
+}
+
+/* measurements */
+.numbers h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.numbers h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 700; }
+.numbers .who { margin: 2px 0 0; color: var(--room-ink-2); font-size: 13px; }
+.numbers .credit { margin: 8px 0 0; color: var(--room-ink-2); font-size: 12.5px; line-height: 1.4; }
+.numbers dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0; font-size: 13.5px; }
+.numbers dt { color: var(--room-ink-2); }
+.numbers dd { margin: 0; text-align: right; }
+.numbers table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.numbers th, .numbers td { padding: 4px 0 4px 8px; text-align: right; border-bottom: 1px solid var(--room-line); }
+.numbers th:first-child, .numbers td:first-child { padding-left: 0; text-align: left; }
+.numbers thead th { color: var(--room-ink-2); font-weight: 500; }
+.numbers td .swatch { display: inline-block; margin-right: 6px; vertical-align: -1px; }
+.flag { color: #ffb37a; }
+.lesion-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+.lesion-list button {
+  width: 100%; display: flex; justify-content: space-between; gap: 8px;
+  padding: 4px 6px; border: 0; border-radius: var(--r-small);
+  background: var(--room-raised); cursor: pointer; font-size: 13px; color: var(--room-ink);
+}
+.lesion-list button:hover { background: var(--room-line); }
+.lesion-list span:first-child { color: var(--room-ink-2); }
+.readout { margin-top: 4px; }
+
+/* ---------- results: the report ---------- */
+
+.results {
+  --nav: 232px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--nav) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+}
+.results :focus-visible { outline-color: var(--ink); }
+.rq-nav { overflow-y: auto; padding: 16px 12px; background: var(--paper-2); border-right: 1px solid var(--paper-line); }
+.rq-nav a {
+  display: grid; grid-template-columns: 38px 1fr; gap: 2px;
+  padding: 7px 8px; color: var(--ink-2); text-decoration: none; font-size: 14px; line-height: 1.35;
+}
+.rq-nav a b { color: var(--ink-3); font-weight: 700; }
+.rq-nav a:hover { color: var(--ink); }
+.rq-nav a[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.rq-nav a[aria-current="true"] b {
+  color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: var(--mark-gap);
+}
+/* the overview has no number, so its title carries the mark */
+.rq-nav a.plain[aria-current="true"] b { color: var(--ink-3); text-decoration: none; }
+.rq-nav a.plain[aria-current="true"] span {
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: var(--mark-gap);
+}
+.rq-nav hr { border: 0; border-top: 1px solid var(--paper-line); margin: 10px 4px; }
+
+/* the page is a 1240px column, centred in whatever room the question list leaves */
+.report { overflow-y: auto; padding: 32px max(48px, calc((100% - 1240px) / 2)) 72px; min-height: 0; }
+.report > * { max-width: 1240px; }
+.report h2 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.report h3 {
+  margin: 40px 0 10px; padding-top: 24px; border-top: 1px solid var(--paper-line);
+  font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+}
+.report h4 { margin: 22px 0 6px; font-size: 15px; font-weight: 700; }
+.report p { margin: 8px 0; max-width: 110ch; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.report .lede { color: var(--ink); font-size: 16px; }
+.report h2 + .method { margin-top: 14px; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
+  margin: 40px 0 10px; padding-top: 24px; border-top: 1px solid var(--paper-line);
+}
+.section-head h3 { margin: 0; padding: 0; border: 0; }
+.report button.copy { flex: none; color: var(--ink-2); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.report button.copy::before { content: "[ "; color: var(--ink-3); font-weight: 400; }
+.report button.copy::after { content: " ]"; color: var(--ink-3); font-weight: 400; }
+.report button.copy:hover { color: var(--ink); text-decoration: none; }
+.report button.copy:hover::before, .report button.copy:hover::after { color: var(--ink); }
+.report .method {
+  margin: 0 0 8px; padding: 14px 20px 12px; background: var(--paper-2);
+  border-left: 3px solid var(--ink); border-radius: 0 var(--r-control) var(--r-control) 0;
+}
+.report .method h4 { margin: 0 0 6px; font-size: 13px; color: var(--ink); }
+.report .method p { margin: 3px 0; font-size: 14.5px; color: var(--ink-2); max-width: 110ch; }
+.report .note { color: #8a3b12; }
+.report .tools { display: flex; gap: 8px; margin: 12px 0 0; flex-wrap: wrap; }
+.report button {
+  min-height: 30px; padding: 2px 0; border: 0; background: transparent;
+  color: var(--ink-2); cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.report button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.report .tools { gap: 20px; }
+.report .pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.report .pick select {
+  min-height: 30px; padding: 2px 8px; border: 1px solid var(--paper-line); border-radius: var(--r-control);
+  background: var(--paper); color: var(--ink); font-size: 13px; cursor: pointer;
+}
+.report button[aria-pressed="true"] {
+  color: var(--ink); font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: var(--mark-gap);
+}
+
+.report table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0; }
+.report caption { text-align: left; font-size: 13px; color: var(--ink-2); padding-bottom: 4px; }
+.report th, .report td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--paper-line); text-align: right; vertical-align: top; }
+.report th:first-child, .report td:first-child { text-align: left; }
+.report thead th { font-weight: 600; color: var(--ink-2); border-bottom-color: var(--ink-3); }
+.report td.text, .report th.text { text-align: left; }
+.report tbody tr:hover td { background: var(--paper-2); }
+.report table { font-size: 14px; }
+.report tr.pass td { font-weight: 650; color: var(--ink); }
+.report tr.muted td { color: var(--ink-3); }
+.table-wrap { overflow-x: auto; }
+
+/* forest plots */
+.forest { display: block; width: 100%; height: auto; overflow: visible; margin: 6px 0 2px; }
+.forest text { font: 13px var(--font); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.forest .label { fill: var(--ink); }
+.forest .value { fill: var(--ink-2); }
+.forest .axis text { fill: var(--ink-2); font-size: 12px; }
+.forest .axis line, .forest .axis path { stroke: var(--paper-line); }
+.forest .zero { stroke: var(--ink-3); stroke-width: 1; }
+.forest .ci { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.forest .row.exploratory .ci { stroke: var(--ink-3); }
+.forest .row.confounded .ci { stroke-dasharray: 4 3; }
+.forest .dot { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.forest .row.pass .dot { fill: var(--ink); }
+.forest .row.exploratory .dot { stroke: var(--ink-3); }
+.forest .row.exploratory.pass .dot { fill: var(--ink-3); }
+.forest .row.skipped text.label { fill: var(--ink-3); }
+.forest .hit { fill: transparent; cursor: default; }
+.forest .row:hover .hit, .forest .row:focus .hit { fill: var(--paper-2); }
+.forest .row:focus { outline: none; }
+.forest .group text { font-weight: 700; font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .forest.key { display: inline-block; width: 26px; height: 12px; margin: 0; overflow: visible; }
+
+.tip {
+  position: fixed; z-index: 40; max-width: 320px; pointer-events: none;
+  padding: 8px 10px; border-radius: var(--r-control);
+  background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+.tip b { font-weight: 700; }
+
+.empty { padding: 40px 0; color: var(--ink-2); }
+
+/* ---------- narrow screens ---------- */
+
+@media (min-width: 1400px) { .results { --nav: 290px; } }
+
+/* the drag handles sit on the panel edges: invisible until pointed at */
+.splitter {
+  position: absolute; top: 0; bottom: 0; z-index: 6; width: 9px; margin-left: -4px;
+  cursor: col-resize; touch-action: none;
+}
+.splitter::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px;
+  background: transparent; transition: background-color 120ms ease-out;
+}
+.splitter:hover::after, .splitter:focus-visible::after, body.resizing .splitter::after { background: var(--room-ink-2); width: 2px; left: 3.5px; }
+.splitter:focus-visible { outline: none; }
+#split-layers { left: var(--left); }
+#split-numbers { left: calc(100% - var(--right)); }
+#split-nav { left: var(--nav); }
+.results .splitter:hover::after, .results .splitter:focus-visible::after { background: var(--ink-3); }
+body.resizing { cursor: col-resize; user-select: none; }
+body.resizing .stage { pointer-events: none; }
+
+/* a big monitor keeps the three columns, with a little more room on each side */
+@media (min-width: 1500px) and (min-height: 1000px) {
+  .scans { --left: 280px; --right: 360px; }
+}
+
+@media (max-width: 1100px) {
+  .scans { --left: 220px; grid-template-columns: var(--left) minmax(0, 1fr); }
+  #split-numbers { display: none; }
+  .numbers { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--room-line); }
+  .scans { grid-template-rows: minmax(420px, 1fr) auto; overflow-y: auto; }
+}
+@media (max-width: 760px) {
+  body { height: auto; min-height: 100dvh; }
+  .splitter { display: none; }
+  .bar { flex-wrap: wrap; gap: 8px 16px; padding: 8px 12px; }
+  .status { flex-basis: 100%; margin: 0; }
+  .scans { display: flex; flex-direction: column; height: auto; }
+  .stage { order: -1; height: 78vh; grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr; }
+  .pane { grid-column: auto; grid-row: 2; }
+  .stage[data-main="axial"] .pane[data-view="axial"],
+  .stage[data-main="coronal"] .pane[data-view="coronal"],
+  .stage[data-main="sagittal"] .pane[data-view="sagittal"] { grid-column: 1 / 3; grid-row: 1; }
+  .layers, .numbers { border: 0; border-top: 1px solid var(--room-line); }
+  .results { display: block; height: auto; }
+  .rq-nav { display: flex; overflow-x: auto; gap: 4px; border-right: 0; border-bottom: 1px solid var(--paper-line); }
+  .rq-nav a { flex: none; grid-template-columns: auto; }
+  .rq-nav a span { display: none; }
+  .rq-nav a.plain b { display: none; }
+  .rq-nav a.plain span { display: inline; }
+  .rq-nav a[aria-current="true"] b {
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: var(--mark-gap);
+  }
+  .rq-nav hr { display: none; }
+  .report { padding: 20px 16px 48px; overflow: visible; }
+  .report h2 { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

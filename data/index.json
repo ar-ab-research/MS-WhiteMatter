@@ -1,0 +1,584 @@
+{
+ "subjects": [
+  "syn-hc05",
+  "syn-ioab01",
+  "syn-ms03",
+  "syn-ms06",
+  "syn-ms08",
+  "syn-ms10",
+  "syn-ms13",
+  "syn-ms19"
+ ],
+ "measurements": [
+  {
+   "id": "syn-hc05",
+   "space": "diffusion",
+   "lesion_volume_ml": null,
+   "lesion_volume_adj_ml": null,
+   "lesion_count": null,
+   "black_hole_volume_ml": null,
+   "black_hole_volume_adj_ml": null,
+   "head_scale": null,
+   "reg_similarity": null,
+   "flair_t1_overlap": null,
+   "fa_wholebrain": 0.4549,
+   "md_wholebrain": 0.7179,
+   "fa_reg_similarity": 0.8619,
+   "motion_mean_mm": 0.5301,
+   "motion_max_mm": 1.1842,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 52.0,
+   "nbss_total": null,
+   "do_present": null,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.4272,
+     "md": 0.7199,
+     "fa_nawm": null
+    },
+    "SLF": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.5037,
+     "md": 0.6882,
+     "fa_nawm": null
+    },
+    "CC": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.6858,
+     "md": 0.791,
+     "fa_nawm": null
+    },
+    "CR": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.4927,
+     "md": 0.7027,
+     "fa_nawm": null
+    },
+    "IC": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.5808,
+     "md": 0.7134,
+     "fa_nawm": null
+    },
+    "Brainstem": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.5103,
+     "md": 0.845,
+     "fa_nawm": null
+    }
+   },
+   "reg_ok": null,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "healthy"
+  },
+  {
+   "id": "syn-ioab01",
+   "space": "diffusion",
+   "lesion_volume_ml": null,
+   "lesion_volume_adj_ml": null,
+   "lesion_count": null,
+   "black_hole_volume_ml": null,
+   "black_hole_volume_adj_ml": null,
+   "head_scale": null,
+   "reg_similarity": null,
+   "flair_t1_overlap": null,
+   "fa_wholebrain": 0.4593,
+   "md_wholebrain": 0.7278,
+   "fa_reg_similarity": 0.8524,
+   "motion_mean_mm": 0.2898,
+   "motion_max_mm": 0.7119,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 39.0,
+   "nbss_total": null,
+   "do_present": null,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.4314,
+     "md": 0.7024,
+     "fa_nawm": null
+    },
+    "SLF": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.4808,
+     "md": 0.6766,
+     "fa_nawm": null
+    },
+    "CC": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.678,
+     "md": 0.8192,
+     "fa_nawm": null
+    },
+    "CR": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.4751,
+     "md": 0.6916,
+     "fa_nawm": null
+    },
+    "IC": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.5909,
+     "md": 0.7018,
+     "fa_nawm": null
+    },
+    "Brainstem": {
+     "lesion_ml": null,
+     "lesion_pct": null,
+     "fa": 0.5236,
+     "md": 0.8079,
+     "fa_nawm": null
+    }
+   },
+   "reg_ok": null,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "ioab"
+  },
+  {
+   "id": "syn-ms03",
+   "space": "anatomy",
+   "lesion_volume_ml": 0.3721,
+   "lesion_volume_adj_ml": 0.6044,
+   "lesion_count": 7.0,
+   "black_hole_volume_ml": 0.0937,
+   "black_hole_volume_adj_ml": 0.1522,
+   "head_scale": 1.624,
+   "reg_similarity": 0.7689,
+   "flair_t1_overlap": 0.8796,
+   "fa_wholebrain": 0.4606,
+   "md_wholebrain": 0.911,
+   "fa_reg_similarity": 0.8761,
+   "motion_mean_mm": 0.4868,
+   "motion_max_mm": 0.9598,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 44.0,
+   "nbss_total": 10.0,
+   "do_present": 0.0,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": 0.0474,
+     "lesion_pct": 0.3036,
+     "fa": 0.4317,
+     "md": 0.7131,
+     "fa_nawm": 0.4338
+    },
+    "SLF": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.4968,
+     "md": 0.7132,
+     "fa_nawm": 0.4968
+    },
+    "CC": {
+     "lesion_ml": 0.1567,
+     "lesion_pct": 0.4393,
+     "fa": 0.6741,
+     "md": 0.7721,
+     "fa_nawm": 0.6776
+    },
+    "CR": {
+     "lesion_ml": 0.0131,
+     "lesion_pct": 0.0403,
+     "fa": 0.4899,
+     "md": 0.7189,
+     "fa_nawm": 0.491
+    },
+    "IC": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.575,
+     "md": 0.7047,
+     "fa_nawm": 0.575
+    },
+    "Brainstem": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.5091,
+     "md": 0.7275,
+     "fa_nawm": 0.5091
+    }
+   },
+   "reg_ok": true,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "msbladder"
+  },
+  {
+   "id": "syn-ms06",
+   "space": "anatomy",
+   "lesion_volume_ml": 43.6695,
+   "lesion_volume_adj_ml": 58.8085,
+   "lesion_count": 41.0,
+   "black_hole_volume_ml": 8.6265,
+   "black_hole_volume_adj_ml": 11.617,
+   "head_scale": 1.3467,
+   "reg_similarity": 0.73,
+   "flair_t1_overlap": 0.8487,
+   "fa_wholebrain": 0.4662,
+   "md_wholebrain": 1.1558,
+   "fa_reg_similarity": 0.8518,
+   "motion_mean_mm": 0.5103,
+   "motion_max_mm": 1.7445,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 37.0,
+   "nbss_total": 35.0,
+   "do_present": 1.0,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": 1.7569,
+     "lesion_pct": 11.6851,
+     "fa": 0.4311,
+     "md": 0.7209,
+     "fa_nawm": 0.441
+    },
+    "SLF": {
+     "lesion_ml": 1.0794,
+     "lesion_pct": 10.0357,
+     "fa": 0.4895,
+     "md": 0.7164,
+     "fa_nawm": 0.534
+    },
+    "CC": {
+     "lesion_ml": 5.164,
+     "lesion_pct": 16.5329,
+     "fa": 0.6822,
+     "md": 0.7942,
+     "fa_nawm": 0.7167
+    },
+    "CR": {
+     "lesion_ml": 14.0339,
+     "lesion_pct": 44.8962,
+     "fa": 0.4682,
+     "md": 0.7587,
+     "fa_nawm": 0.5335
+    },
+    "IC": {
+     "lesion_ml": 1.6372,
+     "lesion_pct": 8.2572,
+     "fa": 0.5915,
+     "md": 0.6862,
+     "fa_nawm": 0.599
+    },
+    "Brainstem": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.5505,
+     "md": 0.7456,
+     "fa_nawm": 0.5505
+    }
+   },
+   "reg_ok": true,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "msbladder"
+  },
+  {
+   "id": "syn-ms08",
+   "space": "anatomy",
+   "lesion_volume_ml": 6.9133,
+   "lesion_volume_adj_ml": 9.3261,
+   "lesion_count": 20.0,
+   "black_hole_volume_ml": 2.8828,
+   "black_hole_volume_adj_ml": 3.8889,
+   "head_scale": 1.349,
+   "reg_similarity": 0.7388,
+   "flair_t1_overlap": 0.7684,
+   "fa_wholebrain": 0.4297,
+   "md_wholebrain": 0.7455,
+   "fa_reg_similarity": 0.8344,
+   "motion_mean_mm": 0.5963,
+   "motion_max_mm": 1.4858,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 58.0,
+   "nbss_total": 12.0,
+   "do_present": 0.0,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": 0.1672,
+     "lesion_pct": 1.0367,
+     "fa": 0.4015,
+     "md": 0.7367,
+     "fa_nawm": 0.4033
+    },
+    "SLF": {
+     "lesion_ml": 0.0076,
+     "lesion_pct": 0.0644,
+     "fa": 0.4626,
+     "md": 0.7292,
+     "fa_nawm": 0.4636
+    },
+    "CC": {
+     "lesion_ml": 0.8918,
+     "lesion_pct": 2.5588,
+     "fa": 0.6633,
+     "md": 0.7855,
+     "fa_nawm": 0.665
+    },
+    "CR": {
+     "lesion_ml": 0.4586,
+     "lesion_pct": 1.4209,
+     "fa": 0.4345,
+     "md": 0.75,
+     "fa_nawm": 0.4356
+    },
+    "IC": {
+     "lesion_ml": 0.032,
+     "lesion_pct": 0.1526,
+     "fa": 0.5414,
+     "md": 0.7099,
+     "fa_nawm": 0.5438
+    },
+    "Brainstem": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.5005,
+     "md": 0.7492,
+     "fa_nawm": 0.5005
+    }
+   },
+   "reg_ok": true,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "msbladder"
+  },
+  {
+   "id": "syn-ms10",
+   "space": "anatomy",
+   "lesion_volume_ml": 14.4264,
+   "lesion_volume_adj_ml": 21.111,
+   "lesion_count": 23.0,
+   "black_hole_volume_ml": 6.0465,
+   "black_hole_volume_adj_ml": 8.8483,
+   "head_scale": 1.4634,
+   "reg_similarity": 0.7518,
+   "flair_t1_overlap": 0.8248,
+   "fa_wholebrain": 0.4757,
+   "md_wholebrain": 0.7539,
+   "fa_reg_similarity": 0.8386,
+   "motion_mean_mm": 1.6437,
+   "motion_max_mm": 4.0429,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 40.0,
+   "nbss_total": 27.0,
+   "do_present": 0.0,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": 0.2333,
+     "lesion_pct": 1.2962,
+     "fa": 0.4315,
+     "md": 0.6867,
+     "fa_nawm": 0.4268
+    },
+    "SLF": {
+     "lesion_ml": 0.3671,
+     "lesion_pct": 2.5122,
+     "fa": 0.4611,
+     "md": 0.6789,
+     "fa_nawm": 0.4667
+    },
+    "CC": {
+     "lesion_ml": 3.1081,
+     "lesion_pct": 7.9255,
+     "fa": 0.6745,
+     "md": 0.787,
+     "fa_nawm": 0.6722
+    },
+    "CR": {
+     "lesion_ml": 6.0053,
+     "lesion_pct": 14.6183,
+     "fa": 0.4649,
+     "md": 0.7211,
+     "fa_nawm": 0.4766
+    },
+    "IC": {
+     "lesion_ml": 0.1127,
+     "lesion_pct": 0.4765,
+     "fa": 0.5921,
+     "md": 0.6635,
+     "fa_nawm": 0.5942
+    },
+    "Brainstem": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.565,
+     "md": 0.9677,
+     "fa_nawm": 0.565
+    }
+   },
+   "reg_ok": true,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "msbladder"
+  },
+  {
+   "id": "syn-ms13",
+   "space": "anatomy",
+   "lesion_volume_ml": 26.6231,
+   "lesion_volume_adj_ml": 39.0303,
+   "lesion_count": 10.0,
+   "black_hole_volume_ml": 8.0898,
+   "black_hole_volume_adj_ml": 11.8599,
+   "head_scale": 1.466,
+   "reg_similarity": 0.7361,
+   "flair_t1_overlap": 0.7765,
+   "fa_wholebrain": 0.4309,
+   "md_wholebrain": 0.7615,
+   "fa_reg_similarity": 0.8464,
+   "motion_mean_mm": 0.8554,
+   "motion_max_mm": 1.3577,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 47.0,
+   "nbss_total": 35.0,
+   "do_present": 1.0,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": 1.1537,
+     "lesion_pct": 8.5683,
+     "fa": 0.4261,
+     "md": 0.7448,
+     "fa_nawm": 0.4335
+    },
+    "SLF": {
+     "lesion_ml": 1.1669,
+     "lesion_pct": 10.9288,
+     "fa": 0.4526,
+     "md": 0.7587,
+     "fa_nawm": 0.4741
+    },
+    "CC": {
+     "lesion_ml": 4.0918,
+     "lesion_pct": 13.4611,
+     "fa": 0.6524,
+     "md": 0.8828,
+     "fa_nawm": 0.676
+    },
+    "CR": {
+     "lesion_ml": 9.1146,
+     "lesion_pct": 33.1801,
+     "fa": 0.4322,
+     "md": 0.8063,
+     "fa_nawm": 0.4603
+    },
+    "IC": {
+     "lesion_ml": 0.6138,
+     "lesion_pct": 3.9557,
+     "fa": 0.5645,
+     "md": 0.7221,
+     "fa_nawm": 0.5673
+    },
+    "Brainstem": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.4959,
+     "md": 0.7481,
+     "fa_nawm": 0.4959
+    }
+   },
+   "reg_ok": true,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "msbladder"
+  },
+  {
+   "id": "syn-ms19",
+   "space": "anatomy",
+   "lesion_volume_ml": 40.9388,
+   "lesion_volume_adj_ml": 70.8405,
+   "lesion_count": 17.0,
+   "black_hole_volume_ml": 19.2022,
+   "black_hole_volume_adj_ml": 33.2275,
+   "head_scale": 1.7304,
+   "reg_similarity": 0.6131,
+   "flair_t1_overlap": 0.8578,
+   "fa_wholebrain": 0.4416,
+   "md_wholebrain": 1.2417,
+   "fa_reg_similarity": 0.7677,
+   "motion_mean_mm": 0.9532,
+   "motion_max_mm": 1.5554,
+   "n_directions": 64.0,
+   "b_value": 1000.0,
+   "n_b0": 1.0,
+   "age": 29.0,
+   "nbss_total": 35.0,
+   "do_present": 1.0,
+   "tracts": {
+    "ATR": {
+     "lesion_ml": 1.8019,
+     "lesion_pct": 11.5347,
+     "fa": 0.3932,
+     "md": 0.7039,
+     "fa_nawm": 0.3912
+    },
+    "SLF": {
+     "lesion_ml": 2.8559,
+     "lesion_pct": 28.1749,
+     "fa": 0.4129,
+     "md": 0.7706,
+     "fa_nawm": 0.438
+    },
+    "CC": {
+     "lesion_ml": 6.2532,
+     "lesion_pct": 21.086,
+     "fa": 0.6456,
+     "md": 0.7665,
+     "fa_nawm": 0.6661
+    },
+    "CR": {
+     "lesion_ml": 13.932,
+     "lesion_pct": 49.3094,
+     "fa": 0.423,
+     "md": 0.8019,
+     "fa_nawm": 0.4923
+    },
+    "IC": {
+     "lesion_ml": 1.5199,
+     "lesion_pct": 8.1597,
+     "fa": 0.5411,
+     "md": 0.7004,
+     "fa_nawm": 0.558
+    },
+    "Brainstem": {
+     "lesion_ml": 0.0,
+     "lesion_pct": 0.0,
+     "fa": 0.5236,
+     "md": 0.7955,
+     "fa_nawm": 0.5236
+    }
+   },
+   "reg_ok": true,
+   "fa_reg_ok": true,
+   "acq_as_expected": false,
+   "cohort": "msbladder"
+  }
+ ],
+ "template": true,
+ "about": "This demo runs on a SYNTHETIC cohort of 38 subjects (20 MSBladder, 10 iOAB, 8 healthy), built from public scans: FLAIR and T1 scans of people with MS from the Open MS dataset, with lesion masks drawn by experts, and diffusion scans of healthy adults from OpenNeuro. The clinical and FC tables are made up. The scans of 8 subjects are shown here; the results use all 38."
+}

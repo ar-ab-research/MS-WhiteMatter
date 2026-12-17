@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e2124">
+  <title>MS WhiteMatter</title>
+  <meta name="description" content="Scans, lesion and tract measurements, and results for the MS WhiteMatter study.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="brand-wrap">
+      <svg class="mark" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16.5" rx="10" ry="12" fill="none" stroke="#e6e8ea" stroke-width="2"/><path d="M11 9c3 4 3 10 0 15M21 9c-3 4-3 10 0 15" fill="none" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="12" r="2.2" fill="#eb6263"/></svg>
+      <h1 class="brand" translate="no">MS WhiteMatter</h1>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#scans" id="tab-scans">Scans</a>
+      <a href="#results" id="tab-results">Results</a>
+    </nav>
+    <div class="stepper" id="picker">
+      <button type="button" class="step" id="subject-prev" aria-label="Previous subject">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <label class="picker"><span class="visually-hidden">Subject</span><select id="subject"></select></label>
+      <button type="button" class="step" id="subject-next" aria-label="Next subject">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="scans" id="scans-view" aria-label="Scans">
+      <aside class="rail layers" aria-label="Layers">
+        <fieldset id="background-set">
+          <legend>Background</legend>
+          <div class="segmented" id="background"></div>
+        </fieldset>
+
+        <fieldset id="window-set">
+          <legend>Brightness</legend>
+          <label class="slider"><span>Level</span>
+            <input type="range" id="level" min="0" max="1" step="0.005" value="0.5"></label>
+          <label class="slider"><span>Contrast</span>
+            <input type="range" id="width" min="0.05" max="1.5" step="0.005" value="1"></label>
+          <button type="button" class="quiet" id="window-reset">Reset brightness</button>
+        </fieldset>
+
+        <fieldset id="lesion-set">
+          <legend>Lesions</legend>
+          <label class="check"><input type="checkbox" id="show-lesion" checked>
+            <span class="swatch" data-layer="lesion"></span>Lesions</label>
+          <div class="nested" id="lesion-style">
+            <div class="segmented two filled" role="group" aria-label="Draw lesions as">
+              <button type="button" data-outline="false" aria-pressed="true">Filled</button>
+              <button type="button" data-outline="true" aria-pressed="false">Outline</button>
+            </div>
+            <label class="slider"><span>Opacity</span>
+              <input type="range" id="opacity" min="0.15" max="1" step="0.05" value="0.55"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="show-black-hole">
+            <span class="swatch" data-layer="black_hole"></span>T1 black holes</label>
+          <label class="check" id="reference-row" hidden><input type="checkbox" id="show-reference">
+            <span class="swatch line" data-layer="reference"></span><span id="reference-label">Reference mask</span></label>
+        </fieldset>
+
+        <fieldset id="tract-set">
+          <legend>Tracts</legend>
+          <div id="tract-list" class="tract-list"></div>
+          <div class="row">
+            <button type="button" class="quiet" id="tracts-all">Show all</button>
+            <button type="button" class="quiet" id="tracts-none">Hide all</button>
+          </div>
+        </fieldset>
+
+        <fieldset id="stat-set" hidden>
+          <legend>Voxelwise results</legend>
+          <label class="check"><input type="checkbox" id="show-skeleton" checked>
+            <span class="swatch" data-layer="skeleton"></span>Skeleton</label>
+          <label class="field"><span>Map</span><select id="stat"></select></label>
+          <div class="ramp" id="ramp" hidden>
+            <div><span class="bar pos"></span><span id="ramp-pos"></span></div>
+            <div><span class="bar neg"></span><span id="ramp-neg"></span></div>
+            <p class="hint">Coloured where p<sub>FWE</sub> &lt; <span id="ramp-alpha">0.05</span>; brighter is smaller p.</p>
+          </div>
+        </fieldset>
+
+        <p class="hint keys">Click a slice to move there. Scroll or use the arrow keys on a slice to step through it.</p>
+      </aside>
+
+      <div class="stage" id="stage" data-main="axial">
+        <canvas id="canvas" aria-hidden="true"></canvas>
+        <div class="pane" data-view="axial" tabindex="0" role="group" aria-label="Axial slice. Arrow keys step through it"></div>
+        <div class="pane" data-view="coronal" tabindex="0" role="group" aria-label="Coronal slice. Arrow keys step through it"></div>
+        <div class="pane" data-view="sagittal" tabindex="0" role="group" aria-label="Sagittal slice. Arrow keys step through it"></div>
+        <p class="stage-message" id="stage-message" hidden></p>
+      </div>
+
+      <aside class="rail numbers" id="numbers" aria-label="Measurements"></aside>
+      <div class="splitter" id="split-layers" data-side="left" aria-label="Width of the controls"></div>
+      <div class="splitter" id="split-numbers" data-side="right" aria-label="Width of the measurements"></div>
+    </section>
+
+    <section class="results" id="results-view" aria-label="Results" hidden>
+      <nav class="rq-nav" id="rq-nav" aria-label="Research questions"></nav>
+      <article class="report" id="report"></article>
+      <div class="splitter" id="split-nav" data-side="left" aria-label="Width of the question list"></div>
+    </section>
+  </main>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>

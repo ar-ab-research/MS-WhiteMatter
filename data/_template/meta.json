@@ -1,0 +1,188 @@
+{
+ "id": "_template",
+ "kind": "template",
+ "space": "template",
+ "dims": [
+  151,
+  188,
+  158
+ ],
+ "voxel_mm": 1.0,
+ "orientation": "RAS",
+ "layers": {
+  "t1": "t1.u8.gz",
+  "fa": "fa.u8.gz",
+  "tracts": "tracts.u8.gz",
+  "skeleton": "skeleton.u8.gz",
+  "rq6_do_fa_pos": "rq6_do_fa_pos.u8.gz",
+  "rq6_do_fa_neg": "rq6_do_fa_neg.u8.gz",
+  "rq6_do_md_pos": "rq6_do_md_pos.u8.gz",
+  "rq6_do_md_neg": "rq6_do_md_neg.u8.gz",
+  "rq7_nbss_fa_pos": "rq7_nbss_fa_pos.u8.gz",
+  "rq7_nbss_fa_neg": "rq7_nbss_fa_neg.u8.gz",
+  "rq7_nbss_md_pos": "rq7_nbss_md_pos.u8.gz",
+  "rq7_nbss_md_neg": "rq7_nbss_md_neg.u8.gz",
+  "rq8_ms_vs_ioab_fa_pos": "rq8_ms_vs_ioab_fa_pos.u8.gz",
+  "rq8_ms_vs_ioab_fa_neg": "rq8_ms_vs_ioab_fa_neg.u8.gz",
+  "rq8_ms_vs_ioab_md_pos": "rq8_ms_vs_ioab_md_pos.u8.gz",
+  "rq8_ms_vs_ioab_md_neg": "rq8_ms_vs_ioab_md_neg.u8.gz"
+ },
+ "white": {
+  "fa": 1.0,
+  "p": 4.0
+ },
+ "tracts": {
+  "1": "ATR",
+  "2": "SLF",
+  "3": "CC",
+  "4": "CR",
+  "5": "IC",
+  "6": "Brainstem"
+ },
+ "places": [
+  {
+   "tract": "ATR",
+   "voxel": [
+    84,
+    111,
+    77
+   ]
+  },
+  {
+   "tract": "SLF",
+   "voxel": [
+    49,
+    78,
+    109
+   ]
+  },
+  {
+   "tract": "CC",
+   "voxel": [
+    73,
+    99,
+    96
+   ]
+  },
+  {
+   "tract": "CR",
+   "voxel": [
+    56,
+    101,
+    93
+   ]
+  },
+  {
+   "tract": "IC",
+   "voxel": [
+    63,
+    101,
+    76
+   ]
+  },
+  {
+   "tract": "Brainstem",
+   "voxel": [
+    74,
+    71,
+    38
+   ]
+  }
+ ],
+ "tbss": [
+  {
+   "name": "rq6_do_fa",
+   "design": "rq6_do",
+   "metric": "FA",
+   "label": "DO present vs DO absent",
+   "n": 20,
+   "permutations": 5000,
+   "positive_means": "higher with DO",
+   "voxels_p_below_alpha_pos": 0,
+   "min_p_fwe_pos": 0.1994,
+   "voxels_p_below_alpha_neg": 0,
+   "min_p_fwe_neg": 0.0536,
+   "skeleton_voxels": 137832,
+   "tested_voxels": 117138
+  },
+  {
+   "name": "rq6_do_md",
+   "design": "rq6_do",
+   "metric": "MD",
+   "label": "DO present vs DO absent",
+   "n": 20,
+   "permutations": 5000,
+   "positive_means": "higher with DO",
+   "voxels_p_below_alpha_pos": 0,
+   "min_p_fwe_pos": 0.1054,
+   "voxels_p_below_alpha_neg": 0,
+   "min_p_fwe_neg": 0.533,
+   "skeleton_voxels": 137832,
+   "tested_voxels": 117139
+  },
+  {
+   "name": "rq7_nbss_fa",
+   "design": "rq7_nbss",
+   "metric": "FA",
+   "label": "NBSS total",
+   "n": 20,
+   "permutations": 5000,
+   "positive_means": "higher with higher NBSS",
+   "voxels_p_below_alpha_pos": 0,
+   "min_p_fwe_pos": 0.262,
+   "voxels_p_below_alpha_neg": 0,
+   "min_p_fwe_neg": 0.1368,
+   "skeleton_voxels": 137832,
+   "tested_voxels": 117138
+  },
+  {
+   "name": "rq7_nbss_md",
+   "design": "rq7_nbss",
+   "metric": "MD",
+   "label": "NBSS total",
+   "n": 20,
+   "permutations": 5000,
+   "positive_means": "higher with higher NBSS",
+   "voxels_p_below_alpha_pos": 0,
+   "min_p_fwe_pos": 0.0622,
+   "voxels_p_below_alpha_neg": 0,
+   "min_p_fwe_neg": 0.626,
+   "skeleton_voxels": 137832,
+   "tested_voxels": 117139
+  },
+  {
+   "name": "rq8_ms_vs_ioab_fa",
+   "design": "rq8_ms_vs_ioab",
+   "metric": "FA",
+   "label": "MSBladder vs iOAB, women, at equal age",
+   "n": 26,
+   "permutations": 5000,
+   "positive_means": "higher in MSBladder",
+   "voxels_p_below_alpha_pos": 0,
+   "min_p_fwe_pos": 0.9032,
+   "voxels_p_below_alpha_neg": 473,
+   "min_p_fwe_neg": 0.034,
+   "skeleton_voxels": 137832,
+   "tested_voxels": 114873
+  },
+  {
+   "name": "rq8_ms_vs_ioab_md",
+   "design": "rq8_ms_vs_ioab",
+   "metric": "MD",
+   "label": "MSBladder vs iOAB, women, at equal age",
+   "n": 26,
+   "permutations": 5000,
+   "positive_means": "higher in MSBladder",
+   "voxels_p_below_alpha_pos": 0,
+   "min_p_fwe_pos": 0.1158,
+   "voxels_p_below_alpha_neg": 0,
+   "min_p_fwe_neg": 0.8786,
+   "skeleton_voxels": 137832,
+   "tested_voxels": 114874
+  }
+ ],
+ "alpha": 0.05,
+ "synthetic": true,
+ "attribution": "FMRIB58 FA template, MNI152 T1 and JHU atlases from FSL (non-commercial licence).",
+ "note": "Why most maps are empty: 5 of the 6 maps show nothing. MSBladder vs iOAB, FA, lower in MSBladder, has 473 significant voxels. The lesions written into this synthetic data do lower FA where they are, but each subject's diffusion scan comes from a different healthy person, and FA differs more from person to person than those lesions change it. With 20 to 26 subjects per test, most of that difference is too small to show. When a stronger effect is written in, the same test finds it across 38% of the skeleton."
+}

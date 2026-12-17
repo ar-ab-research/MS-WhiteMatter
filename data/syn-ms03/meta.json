@@ -1,0 +1,226 @@
+{
+ "id": "syn-ms03",
+ "kind": "subject",
+ "space": "anatomy",
+ "dims": [
+  142,
+  161,
+  151
+ ],
+ "voxel_mm": 1.0,
+ "orientation": "RAS",
+ "layers": {
+  "flair": "flair.u8.gz",
+  "t1": "t1.u8.gz",
+  "masks": "masks.u8.gz",
+  "tracts": "tracts.u8.gz",
+  "fa": "fa.u8.gz",
+  "md": "md.u8.gz"
+ },
+ "white": {
+  "fa": 1.0,
+  "md": 3.0
+ },
+ "mask_bits": {
+  "lesion": 1,
+  "black_hole": 2,
+  "reference": 4
+ },
+ "has_reference": true,
+ "reference_label": "Expert mask (Open MS)",
+ "tracts": {
+  "1": "ATR",
+  "2": "SLF",
+  "3": "CC",
+  "4": "CR",
+  "5": "IC",
+  "6": "Brainstem"
+ },
+ "places": [
+  {
+   "tract": "ATR",
+   "voxel": [
+    63,
+    93,
+    88
+   ]
+  },
+  {
+   "tract": "SLF",
+   "voxel": [
+    44,
+    66,
+    105
+   ]
+  },
+  {
+   "tract": "CC",
+   "voxel": [
+    69,
+    80,
+    100
+   ]
+  },
+  {
+   "tract": "CR",
+   "voxel": [
+    56,
+    81,
+    110
+   ]
+  },
+  {
+   "tract": "IC",
+   "voxel": [
+    79,
+    83,
+    86
+   ]
+  },
+  {
+   "tract": "Brainstem",
+   "voxel": [
+    70,
+    66,
+    48
+   ]
+  }
+ ],
+ "lesions": [
+  {
+   "voxel": [
+    85,
+    115,
+    97
+   ],
+   "ml": 0.135
+  },
+  {
+   "voxel": [
+    54,
+    117,
+    94
+   ],
+   "ml": 0.126
+  },
+  {
+   "voxel": [
+    70,
+    107,
+    96
+   ],
+   "ml": 0.06
+  },
+  {
+   "voxel": [
+    91,
+    30,
+    67
+   ],
+   "ml": 0.052
+  },
+  {
+   "voxel": [
+    69,
+    88,
+    97
+   ],
+   "ml": 0.03
+  },
+  {
+   "voxel": [
+    98,
+    39,
+    71
+   ],
+   "ml": 0.026
+  },
+  {
+   "voxel": [
+    42,
+    44,
+    70
+   ],
+   "ml": 0.011
+  },
+  {
+   "voxel": [
+    94,
+    33,
+    69
+   ],
+   "ml": 0.001
+  }
+ ],
+ "stats": {
+  "lesion_volume_ml": 0.3721,
+  "lesion_volume_adj_ml": 0.6044,
+  "lesion_count": 7.0,
+  "black_hole_volume_ml": 0.0937,
+  "black_hole_volume_adj_ml": 0.1522,
+  "head_scale": 1.624,
+  "reg_similarity": 0.7689,
+  "flair_t1_overlap": 0.8796,
+  "fa_wholebrain": 0.4606,
+  "md_wholebrain": 0.911,
+  "fa_reg_similarity": 0.8761,
+  "motion_mean_mm": 0.4868,
+  "motion_max_mm": 0.9598,
+  "n_directions": 64.0,
+  "b_value": 1000.0,
+  "n_b0": 1.0,
+  "age": 44.0,
+  "nbss_total": 10.0,
+  "do_present": 0.0,
+  "tracts": {
+   "ATR": {
+    "lesion_ml": 0.0474,
+    "lesion_pct": 0.3036,
+    "fa": 0.4317,
+    "md": 0.7131,
+    "fa_nawm": 0.4338
+   },
+   "SLF": {
+    "lesion_ml": 0.0,
+    "lesion_pct": 0.0,
+    "fa": 0.4968,
+    "md": 0.7132,
+    "fa_nawm": 0.4968
+   },
+   "CC": {
+    "lesion_ml": 0.1567,
+    "lesion_pct": 0.4393,
+    "fa": 0.6741,
+    "md": 0.7721,
+    "fa_nawm": 0.6776
+   },
+   "CR": {
+    "lesion_ml": 0.0131,
+    "lesion_pct": 0.0403,
+    "fa": 0.4899,
+    "md": 0.7189,
+    "fa_nawm": 0.491
+   },
+   "IC": {
+    "lesion_ml": 0.0,
+    "lesion_pct": 0.0,
+    "fa": 0.575,
+    "md": 0.7047,
+    "fa_nawm": 0.575
+   },
+   "Brainstem": {
+    "lesion_ml": 0.0,
+    "lesion_pct": 0.0,
+    "fa": 0.5091,
+    "md": 0.7275,
+    "fa_nawm": 0.5091
+   }
+  },
+  "reg_ok": true,
+  "fa_reg_ok": true,
+  "acq_as_expected": false,
+  "cohort": "msbladder"
+ },
+ "synthetic": true,
+ "attribution": "SYNTHETIC subject. FLAIR, T1 and expert lesion mask from Open MS patient03 (Lesjak et al. 2018, CC-BY); diffusion from OpenNeuro ds000030 (UCLA Consortium for Neuropsychiatric Phenomics LA5c Study), CC0, with that patient's lesions planted."
+}

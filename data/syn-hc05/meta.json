@@ -1,0 +1,158 @@
+{
+ "id": "syn-hc05",
+ "kind": "subject",
+ "space": "diffusion",
+ "dims": [
+  139,
+  190,
+  119
+ ],
+ "voxel_mm": 1.0,
+ "orientation": "RAS",
+ "layers": {
+  "fa": "fa.u8.gz",
+  "md": "md.u8.gz",
+  "tracts": "tracts.u8.gz"
+ },
+ "white": {
+  "fa": 1.0,
+  "md": 3.0
+ },
+ "mask_bits": {
+  "lesion": 1,
+  "black_hole": 2,
+  "reference": 4
+ },
+ "has_reference": false,
+ "reference_label": "Expert mask (Open MS)",
+ "tracts": {
+  "1": "ATR",
+  "2": "SLF",
+  "3": "CC",
+  "4": "CR",
+  "5": "IC",
+  "6": "Brainstem"
+ },
+ "places": [
+  {
+   "tract": "ATR",
+   "voxel": [
+    59,
+    115,
+    50
+   ]
+  },
+  {
+   "tract": "SLF",
+   "voxel": [
+    89,
+    76,
+    71
+   ]
+  },
+  {
+   "tract": "CC",
+   "voxel": [
+    68,
+    99,
+    65
+   ]
+  },
+  {
+   "tract": "CR",
+   "voxel": [
+    49,
+    112,
+    65
+   ]
+  },
+  {
+   "tract": "IC",
+   "voxel": [
+    79,
+    102,
+    48
+   ]
+  },
+  {
+   "tract": "Brainstem",
+   "voxel": [
+    71,
+    86,
+    7
+   ]
+  }
+ ],
+ "lesions": [],
+ "stats": {
+  "lesion_volume_ml": null,
+  "lesion_volume_adj_ml": null,
+  "lesion_count": null,
+  "black_hole_volume_ml": null,
+  "black_hole_volume_adj_ml": null,
+  "head_scale": null,
+  "reg_similarity": null,
+  "flair_t1_overlap": null,
+  "fa_wholebrain": 0.4549,
+  "md_wholebrain": 0.7179,
+  "fa_reg_similarity": 0.8619,
+  "motion_mean_mm": 0.5301,
+  "motion_max_mm": 1.1842,
+  "n_directions": 64.0,
+  "b_value": 1000.0,
+  "n_b0": 1.0,
+  "age": 52.0,
+  "nbss_total": null,
+  "do_present": null,
+  "tracts": {
+   "ATR": {
+    "lesion_ml": null,
+    "lesion_pct": null,
+    "fa": 0.4272,
+    "md": 0.7199,
+    "fa_nawm": null
+   },
+   "SLF": {
+    "lesion_ml": null,
+    "lesion_pct": null,
+    "fa": 0.5037,
+    "md": 0.6882,
+    "fa_nawm": null
+   },
+   "CC": {
+    "lesion_ml": null,
+    "lesion_pct": null,
+    "fa": 0.6858,
+    "md": 0.791,
+    "fa_nawm": null
+   },
+   "CR": {
+    "lesion_ml": null,
+    "lesion_pct": null,
+    "fa": 0.4927,
+    "md": 0.7027,
+    "fa_nawm": null
+   },
+   "IC": {
+    "lesion_ml": null,
+    "lesion_pct": null,
+    "fa": 0.5808,
+    "md": 0.7134,
+    "fa_nawm": null
+   },
+   "Brainstem": {
+    "lesion_ml": null,
+    "lesion_pct": null,
+    "fa": 0.5103,
+    "md": 0.845,
+    "fa_nawm": null
+   }
+  },
+  "reg_ok": null,
+  "fa_reg_ok": true,
+  "acq_as_expected": false,
+  "cohort": "healthy"
+ },
+ "synthetic": true,
+ "attribution": "SYNTHETIC subject. Diffusion from OpenNeuro ds000030 (UCLA Consortium for Neuropsychiatric Phenomics LA5c Study), CC0."
+}
