@@ -479,14 +479,9 @@ button.quiet:hover { color: var(--room-ink); text-decoration: underline; text-un
 body.resizing { cursor: col-resize; user-select: none; }
 body.resizing .stage { pointer-events: none; }
 
-/* a big monitor has room to spare under the controls. the measurements move there,
-   and the scans get the whole width that frees up */
+/* a big monitor keeps the three columns, with a little more room on each side */
 @media (min-width: 1500px) and (min-height: 1000px) {
-  .scans { --left: 340px; grid-template-columns: var(--left) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  #split-numbers { display: none; }
-  .layers { grid-column: 1; grid-row: 1; overflow: visible; border-bottom: 1px solid var(--room-line); }
-  .numbers { grid-column: 1; grid-row: 2; border-left: 0; border-right: 1px solid var(--room-line); }
-  .stage { grid-column: 2; grid-row: 1 / 3; }
+  .scans { --left: 280px; --right: 360px; }
 }
 
 @media (max-width: 1100px) {

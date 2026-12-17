@@ -71,7 +71,7 @@ function route() {
   const [on, off] = onResults ? ["tab-results", "tab-scans"] : ["tab-scans", "tab-results"];
   $(on).setAttribute("aria-current", "page");
   $(off).removeAttribute("aria-current");
-  document.title = onResults ? "Results, MS WhiteMatter" : "Scans, MS WhiteMatter";
+  document.title = onResults ? "MS WhiteMatter - Results" : "MS WhiteMatter - Scans";
 
   if (onResults) {
     results.show(rest);
